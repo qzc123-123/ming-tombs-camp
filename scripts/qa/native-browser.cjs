@@ -36,7 +36,7 @@ async function launch() {
     launchError = error;
   });
   let port;
-  for (let i = 0; i < 80 && !port; i++) {
+  for (let i = 0; i < 300 && !port; i++) {
     if (launchError || browser.exitCode !== null) break;
     await wait(100);
     try {

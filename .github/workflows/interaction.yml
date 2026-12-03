@@ -6,6 +6,11 @@ on:
       - 'scripts/qa/native*.cjs'
       - '.github/workflows/interaction.yml'
   workflow_dispatch:
+    inputs:
+      study_reference:
+        description: Capture the public reference for visual comparison
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -39,7 +44,7 @@ jobs:
           MING_QA_PAGE: /index.html
         run: |
           export MING_CHROME="$(command -v google-chrome)"
-          xvfb-run --auto-servernum --server-args='-screen 0 1600x1200x24' node scripts/qa/native-lock.cjs
+          dbus-run-session -- xvfb-run --auto-servernum --server-args='-screen 0 1600x1200x24' node scripts/qa/native-lock.cjs
       - name: Save input evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -50,4 +55,36 @@ jobs:
             /tmp/ming-native-captured.png
             /tmp/ming-native-capture-failure.png
             /tmp/ming-preview.log
+          if-no-files-found: warn
+
+  reference-study:
+    if: github.event_name == 'workflow_dispatch' && inputs.study_reference
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Observe public reference in desktop Chrome
+        timeout-minutes: 3
+        env:
+          MING_HEADFUL: '1'
+          MING_SWIFTSHADER: '1'
+          MING_NO_SANDBOX: '1'
+        run: |
+          export MING_CHROME="$(command -v google-chrome)"
+          dbus-run-session -- xvfb-run --auto-servernum --server-args='-screen 0 1600x1200x24' node scripts/qa/reference.cjs
+      - name: Save reference evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reference-study-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            /tmp/ming-reference-render.json
+            /tmp/ming-reference-entry.png
+            /tmp/ming-reference-motion.png
+            /tmp/ming-reference-unavailable.png
           if-no-files-found: warn
