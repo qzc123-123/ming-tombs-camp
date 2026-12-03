@@ -52,7 +52,11 @@ class PageRoom {
         const players=packet.players.filter(p=>this.validPlayer(p)).slice(0,40);
         this.show(players,true);
         this.accept(packet.events);
-        if(Array.isArray(packet.records))this.applyState({now:Date.now(),records:packet.records.slice(0,4)});
+        if(Array.isArray(packet.records)){
+          const records=packet.records.slice(0,4);
+          this.records=new Map(records.filter(r=>r&&['plant','film'].includes(r.kind)).map(r=>[r.kind==='plant'?'plant:'+r.slot:'film',r]));
+          this.applyState({now:Date.now(),records});
+        }
       }
     });
     connection.on('close',()=>{

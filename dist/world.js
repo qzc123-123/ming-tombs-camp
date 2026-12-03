@@ -496,6 +496,7 @@ class TourWorld {
       }
       if(key==='e'&&!event.repeat){
         if(this.wayside.stand())return;
+        if(this.landscape.interact(this.position))return;
         if(this.survey?.nearby()||this.fishing?.nearby())return;
         if(this.kickReady){this.kickBall({x:field.goalX,y:field.goalY});return;}
         const p=this.points.filter(p=>near(this.position,p,125)).sort((a,b)=>Math.hypot(this.position.x-a.x,this.position.y-a.y)-Math.hypot(this.position.x-b.x,this.position.y-b.y))[0];

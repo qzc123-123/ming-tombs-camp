@@ -25,7 +25,7 @@
 .avatar .hat {filter:drop-shadow(0 1px 1px #5c603d66)}
 #activityBack {opacity:.25;transition:opacity .2s}
 #activityBack:is(:hover,:focus-visible){opacity:1}
-dialog.welcome {
+dialog.welcome[open] {
   width:100%;
   max-width:none;
   height:100%;
