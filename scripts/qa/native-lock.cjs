@@ -79,12 +79,13 @@ const reportPath =
       deviceScaleFactor: 2,
       mobile: false,
     });
-    await wait(200);
-    assert.ok(
-      await a.evaluate(
-        "garden.camera.zoom<1&&garden.worldToScreen(600,380).x>500&&garden.worldToScreen(600,380).x<600",
-      ),
+    await until(
+      a,
+      "innerWidth===1100&&innerHeight===750&&garden.camera.zoom<1&&Math.abs(garden.worldToScreen(600,380).x-550)<1",
       "Resize keeps scene centered",
+    );
+    report.resizedViewport = await a.evaluate(
+      "({width:innerWidth,height:innerHeight,camera:{...garden.camera}})",
     );
     report.resize = "passed";
     await close(a);
@@ -140,7 +141,7 @@ const reportPath =
     if (a)
       report.stateAtFailure = await a
         .evaluate(
-          "({focused:document.hasFocus(),visibility:document.visibilityState,captured:!!document.pointerLockElement,entered:window.garden?.entered,frames:window.garden?.metrics?.frames,reason:window.garden?.captureFailure})",
+          "({focused:document.hasFocus(),visibility:document.visibilityState,captured:!!document.pointerLockElement,entered:window.garden?.entered,frames:window.garden?.metrics?.frames,reason:window.garden?.captureFailure,viewport:{width:innerWidth,height:innerHeight},camera:{...window.garden?.camera}})",
         )
         .catch((e) => ({ failure: e.message }));
     if (a) await a.shot("native-capture-failure").catch(() => {});
