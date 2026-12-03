@@ -4,6 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -22,6 +23,18 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+      - name: Wait for Pages artifact metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for pages_attempt in {1..15}; do
+            if pages_count=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts" --jq '[.artifacts[] | select(.name == "github-pages" and .expired == false)] | length'); then
+              if [ "$pages_count" -gt 0 ]; then exit 0; fi
+            fi
+            sleep 2
+          done
+          echo "The uploaded Pages artifact is not visible through the API yet."
+          exit 1
       - name: Deploy game
         id: deploy
         uses: actions/deploy-pages@v4
