@@ -54,5 +54,5 @@ async function main(){const a=await launch();const report=[];
   assert.deepEqual(await a.evaluate('[tour.landscape.canvas.width,tour.landscape.canvas.height]'),[3840,2160]);
   await a.shot('acceptance-retina');report.push('1920 × 1080 双倍像素密度');
   assert.deepEqual(a.errors,[]);console.log(JSON.stringify({passed:report,errors:a.errors},null,2));
- }catch(e){console.log(await a.evaluate('({room:activities.current?.key,position:tour.position,pending:tour.pendingInteraction,selection:tour.survey?.selection?.pair.id,done:[...profile.done],errors:window.errors})'));throw e;}finally{a.close();}}
+ }catch(e){console.log({error:String(e),network:a.errors});throw e;}finally{a.close();}}
 main().catch(e=>{console.error(e);process.exitCode=1});

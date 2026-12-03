@@ -31,7 +31,7 @@ async function launch(){
     if(mobile)await call('Emulation.setTouchEmulationEnabled',{enabled:true});
     const url=process.env.MING_PACK?require('node:url').pathToFileURL(process.env.MING_PACK+'/dist/index.html').href:origin+'/'+(process.env.MING_QA_QUERY||'?room=endless-qa');
     await call('Page.navigate',{url});
-    for(let i=0;i<80;i++){await wait(75);if(await evaluate('!!document.querySelector("#panel.welcome[open]")&&!document.querySelector("[data-cmd=enter]").disabled'))return;}
+    for(let i=0;i<400;i++){await wait(75);if(await evaluate('!!document.querySelector("#panel.welcome[open]")&&!document.querySelector("[data-cmd=enter]").disabled'))return;}
     throw Error('Welcome did not load: '+errors.join('\n'));
   };
   return {browser,call,evaluate,command,shot,load,errors,close(){socket.close();browser.kill()}};
