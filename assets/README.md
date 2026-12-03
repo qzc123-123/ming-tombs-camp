@@ -4,4 +4,4 @@
 
 没有使用 Cursor Camp 的地图、美术、音频或动画文件。研究原型的交互设计，采用本项目自己的场景和美术实现。
 
-提示词保存在 `docs/生成素材记录.json`。`scripts/prepare-art.py` 记录图集裁切范围及 WebP 导出流程，需要 Python 3 和 Pillow。实机舆图缩略图从当前游戏截图生成。
+提示词保存在 `docs/生成素材记录.json`。`scripts/prepare-art.py` 记录图集裁切范围及 WebP 导出流程，需要 Python 3 和 Pillow。导出后运行 `scripts/pack-art.py` 合并图集并生成对应的加载器，保持物件原有像素尺寸。实机舆图缩略图从当前游戏截图生成。
