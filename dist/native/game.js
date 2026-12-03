@@ -830,6 +830,7 @@
         }
         if (k === "escape") {
           MingMood.cancel(this);
+          if (document.pointerLockElement) document.exitPointerLock();
           if (this.ride) {
             this.pointer.world = {
               x: this.riverX(this.ride.y) - 158,
