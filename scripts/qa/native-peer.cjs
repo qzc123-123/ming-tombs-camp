@@ -52,8 +52,22 @@ const { boot, mouse, click, open, down, up, at } = require("./native.cjs");
       'garden.objects.find(o=>o.kind==="fan").state.speed>5',
       "shared room rig",
     );
+    await open(a, "yard");
+    await open(b, "yard");
+    await until(a, "garden.peers.size===1", "peer enters the play yard");
+    await wait(600);
+    const ball = await a.evaluate(
+      '(()=>{const o=garden.objects.find(o=>o.action==="volley");return{x:o.x-12,y:o.y-15-o.state.z}})()',
+    );
+    await click(a, ball.x, ball.y);
+    await until(
+      b,
+      '(()=>{const o=garden.objects.find(o=>o.action==="volley");return o.state.vz>100&&Math.abs(o.state.spin)>0.1})()',
+      "A shared strike sends the other browser's ball into flight",
+    );
     const report = {
       expressions: "passed",
+      sharedVolley: "passed",
       first: await a.evaluate(
         "({host:garden.net.host,peers:garden.peers.size,events:garden.remoteEvents})",
       ),

@@ -1528,29 +1528,140 @@
     g.add("seesaw", 385, 575, { action: "seesaw" });
     g.add("wheel", 820, 470, { action: "wheel" });
     const ball = g.add("ball", 500, 485, { action: "volley" });
-    ball.state.z = 70;
-    ball.state.vz = 0;
-    ball.hit = (x, y) => Math.hypot(x, y + 15 + ball.state.z) < 26;
-    ball.interact = () => {
-      ball.state.vz = 480;
+    const q = ball.state;
+    Object.assign(q, {
+      z: 70,
+      vz: 0,
+      vx: 0,
+      vy: 0,
+      spin: 0,
+      rotation: 0,
+      landings: 0,
+      squash: { value: 0, velocity: 0 },
+    });
+    const kick = () => {
+      const p = g.pointer.world;
+      q.vx = clamp(
+        q.vx * 0.35 + (ball.x - p.x) * 8 + g.pointer.vx * 0.12,
+        -280,
+        280,
+      );
+      q.vy = clamp(
+        q.vy * 0.35 + (ball.y - 15 - q.z - p.y) * 4 + g.pointer.vy * 0.06,
+        -140,
+        140,
+      );
+      q.vz = clamp(475 - g.pointer.vy * 0.06, 380, 610);
+      q.spin = clamp(q.vx * 0.035 + g.pointer.vx * 0.002, -12, 12);
+      q.squash.velocity += 2.2;
+      q.lastHit = g.clock;
       g.note(411, ball.x, ball.y);
       g.award("folk:yard", "百戏游场");
+      g.broadcast({
+        kind: "native",
+        object: ball.id,
+        action: "volley",
+        x: ball.x,
+        y: ball.y,
+        z: q.z,
+        vx: q.vx,
+        vy: q.vy,
+        vz: q.vz,
+        spin: q.spin,
+        rotation: q.rotation,
+      });
+    };
+    ball.hit = (x, y) => Math.hypot(x, y + 15 + q.z) < 26;
+    ball.interact = kick;
+    ball.receive = (e) => {
+      if (
+        e.action !== "volley" ||
+        ![e.x, e.y, e.z, e.vx, e.vy, e.vz, e.spin, e.rotation].every(
+          Number.isFinite,
+        )
+      )
+        return;
+      ball.x = clamp(e.x, 200, 1040);
+      ball.y = clamp(e.y, 370, 680);
+      q.z = clamp(e.z, 0, 350);
+      q.vx = clamp(e.vx, -280, 280);
+      q.vy = clamp(e.vy, -140, 140);
+      q.vz = clamp(e.vz, -800, 610);
+      q.spin = clamp(e.spin, -12, 12);
+      q.rotation = e.rotation;
+      q.squash.velocity += 2.2;
+      g.note(411, ball.x, ball.y);
+    };
+    ball.fixedUpdate = (dt) => {
+      q.previous = { x: ball.x, y: ball.y, z: q.z, rotation: q.rotation };
+      q.vz -= 980 * dt;
+      q.z += q.vz * dt;
+      ball.x += q.vx * dt;
+      ball.y += q.vy * dt;
+      const friction = Math.exp(-dt * (q.z > 1 ? 0.45 : 2.5));
+      q.vx *= friction;
+      q.vy *= friction;
+      q.rotation += q.spin * dt;
+      q.spin *= Math.exp(-dt * 0.6);
+      if (ball.x < 220 || ball.x > 1040) {
+        ball.x = clamp(ball.x, 220, 1040);
+        q.vx *= -0.78;
+        q.spin *= -0.65;
+      }
+      if (ball.y < 390 || ball.y > 680) {
+        ball.y = clamp(ball.y, 390, 680);
+        q.vy *= -0.78;
+      }
+      if (q.z < 0) {
+        const impact = -q.vz;
+        q.z = 0;
+        q.vz = impact > 32 ? impact * 0.62 : 0;
+        if (impact > 80) {
+          q.landings++;
+          q.squash.velocity -= Math.min(5, impact * 0.012);
+          g.cue("tap", ball.x, ball.y);
+        }
+      }
+      const distance = Math.hypot(
+        g.pointer.world.x - ball.x,
+        g.pointer.world.y - ball.y + 15 + q.z,
+      );
+      if (distance > 34) q.cursorContact = false;
+      if (
+        distance < 26 &&
+        !q.cursorContact &&
+        g.clock - (q.lastHit ?? -1) > 0.16 &&
+        performance.now() - g.pointer.last < 70 &&
+        Math.hypot(g.pointer.vx, g.pointer.vy) > 100
+      ) {
+        q.cursorContact = true;
+        kick();
+      }
     };
     ball.update = (dt) => {
-      ball.state.vz -= 1000 * dt;
-      ball.state.z += ball.state.vz * dt;
-      if (ball.state.z < 0) {
-        ball.state.z = 0;
-        ball.state.vz = Math.abs(ball.state.vz) > 25 ? -ball.state.vz * 0.6 : 0;
-      }
-      ball.rig.body.y = -ball.state.z;
-      ball.rig.shadow.scale.set(
-        1 - ball.state.z * 0.002,
-        0.85 - ball.state.z * 0.001,
+      const f = clamp(g.accumulator * 120, 0, 1),
+        prev = q.previous || {
+          x: ball.x,
+          y: ball.y,
+          z: q.z,
+          rotation: q.rotation,
+        },
+        height = prev.z + (q.z - prev.z) * f;
+      ball.node.position.set(
+        prev.x + (ball.x - prev.x) * f,
+        prev.y + (ball.y - prev.y) * f,
       );
+      ball.node.zIndex = ball.y;
+      ball.rig.body.y = -15 - height;
+      ball.rig.body.rotation = prev.rotation + (q.rotation - prev.rotation) * f;
+      const squash = clamp(damp(q.squash, 0, dt, 130, 11), -0.45, 0.4);
+      ball.rig.body.scale.set(1 - squash * 0.35, 1 + squash * 0.4);
+      ball.rig.shadow.scale.set(1 - height * 0.0015, 0.85 - height * 0.0008);
+      ball.rig.shadow.alpha = 1 - height * 0.0018;
       return true;
     };
   };
+
   builders.theater = (g, s) => {
     shape(
       g,

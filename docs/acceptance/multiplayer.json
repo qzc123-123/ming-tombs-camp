@@ -1,5 +1,6 @@
 {
   "expressions": "passed",
+  "sharedVolley": "passed",
   "first": {
     "host": true,
     "peers": 1,
@@ -8,7 +9,7 @@
   "second": {
     "host": false,
     "peers": 1,
-    "events": 2
+    "events": 4
   },
   "errors": [],
   "hostRecovery": true,
