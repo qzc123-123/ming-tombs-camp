@@ -15,6 +15,7 @@ class PageRoom {
     if(this.stopped||typeof Peer==='undefined')return;
     const generation=++this.generation;
     this.host=false;this.server=null;
+    this.lastPacket=0;
     this.peer?.destroy();this.connections.clear();this.players.clear();
     const peer=new Peer(this.roomId,{debug:0});
     this.peer=peer;
@@ -43,7 +44,7 @@ class PageRoom {
   attach(connection,generation){
     if(this.connections.size>=40){connection.close();return;}
     this.connections.set(connection.peer,connection);
-    connection.on('open',()=>{if(generation===this.generation)this.pulse();});
+    connection.on('open',()=>{if(generation===this.generation){this.lastPacket=Date.now();this.pulse();}});
     connection.on('data',packet=>{
       if(generation!==this.generation||!packet||packet.room!==this.room)return;
       if(this.host){
@@ -51,6 +52,7 @@ class PageRoom {
         this.players.set(packet.player.id,{player:packet.player,at:Date.now()});
         this.accept(packet.events,packet.player.id);
       }else if(connection===this.server&&Array.isArray(packet.players)){
+        this.lastPacket=Date.now();
         const players=packet.players.filter(p=>this.validPlayer(p)).slice(0,40);
         this.show(players,true);
         this.accept(packet.events);
@@ -103,7 +105,10 @@ class PageRoom {
   }
   pulse(){
     if(this.stopped)return;
-    if(!this.host){this.send();return;}
+    if(!this.host){
+      if(this.lastPacket&&Date.now()-this.lastPacket>5000)this.reconnect();
+      this.send();return;
+    }
     const now=Date.now(),me=this.local();
     this.players.set(me.id,{player:me,at:now});
     for(const [id,p] of this.players)if(now-p.at>4500)this.players.delete(id);

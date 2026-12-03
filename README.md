@@ -4,6 +4,8 @@
 
 ## 开玩
 
+[在线试玩](https://qzc123-123.github.io/ming-tombs-camp/) · [GitHub 源码](https://github.com/qzc123-123/ming-tombs-camp)
+
 离线版可打开 `dist/index.html`。桌面移动鼠标，也可按方向键或 WASD。点场景物件，或走近后按 E。左下角印章打开游览手札，点击手札底部的扬声器可开启声音。室内按 Esc 即可退回上一处，M 直达舆图，2 打招呼，L 锁定鼠标。游印、图纹、换装和声音设置会保存在当前浏览器。
 
 运行 Node.js 22.13 或更新版本即可在本机启用同游。
