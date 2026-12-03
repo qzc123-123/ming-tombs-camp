@@ -63,9 +63,14 @@ async function launch() {
   const call = (method, params = {}) =>
     new Promise((res, rej) => {
       const id = ++sequence;
-      queue.set(id, (m) =>
-        m.error ? rej(Error(m.error.message)) : res(m.result),
-      );
+      const timeout = setTimeout(() => {
+        queue.delete(id);
+        rej(Error("CDP " + method + " did not respond within 20000ms"));
+      }, 20000);
+      queue.set(id, (m) => {
+        clearTimeout(timeout);
+        m.error ? rej(Error(m.error.message)) : res(m.result);
+      });
       socket.send(JSON.stringify({ id, method, params }));
     });
   const evaluate = async (expression) => {
@@ -135,6 +140,9 @@ async function launch() {
     close() {
       socket.close();
       browser.kill();
+      const deadline = setTimeout(() => browser.kill("SIGKILL"), 1500);
+      deadline.unref();
+      browser.once("exit", () => clearTimeout(deadline));
     },
   };
 }

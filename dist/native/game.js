@@ -679,7 +679,11 @@
         this.capturePointer();
       };
       $("book").onclick = () => this.journal();
-      $("journal").querySelector(".close").onclick = () => $("journal").close();
+      $("journal").querySelector(".close").onclick = () =>
+        this.closeJournal(true);
+      $("journal").addEventListener("cancel", () => {
+        this.returnToCapture = false;
+      });
       window.addEventListener(
         "pointermove",
         (e) => {
@@ -834,9 +838,12 @@
             this.stopBoat();
             return;
           }
-          if ($("journal").open) $("journal").close();
+          if ($("journal").open) this.closeJournal(false);
           else if (this.room) this.leaveRoom();
-          else this.release();
+          else {
+            if (this.drag) this.drag.forceDrop = true;
+            this.release();
+          }
         }
         if (k === "m") this.journal("map");
         if (k === "2" && this.entered && !e.repeat) {
@@ -1616,11 +1623,23 @@
     leaveRoom() {
       if (window.MingRooms) MingRooms.close(this);
     }
+    openJournal() {
+      const panel = $("journal");
+      if (panel.open) return;
+      this.returnToCapture = !!document.pointerLockElement;
+      if (this.returnToCapture) document.exitPointerLock();
+      panel.showModal();
+    }
+    closeJournal(resume) {
+      const restore = !!this.returnToCapture;
+      this.returnToCapture = false;
+      $("journal").close();
+      if (resume && restore) this.capturePointer();
+    }
     journal(page = "main") {
       if (this.wheel) MingMood.end(this);
       if (this.drag) this.drag.forceDrop = true;
       this.release();
-      if (document.pointerLockElement) document.exitPointerLock();
       const d = $("journal"),
         el = $("pages");
       let html =
@@ -1731,11 +1750,11 @@
           this.journal(page);
         } else if (b.dataset.page) this.journal(b.dataset.page);
         else if (b.dataset.travel) {
-          d.close();
           this.travel(b.dataset.travel);
+          this.closeJournal(true);
         } else if (b.dataset.study) this.study(b.dataset.study);
       };
-      if (!d.open) d.showModal();
+      this.openJournal();
     }
     guide() {
       const el = $("pages");
@@ -1750,7 +1769,6 @@
       };
     }
     study(id) {
-      if (document.pointerLockElement) document.exitPointerLock();
       const s = Heritage.stations.find((s) => s.id === id);
       if (!s) return;
       $("pages").innerHTML =
@@ -1779,7 +1797,7 @@
           ? s.explanation
           : "再看看场景与史料中的细节。";
       };
-      if (!$("journal").open) $("journal").showModal();
+      this.openJournal();
     }
     network() {
       if (location.protocol === "file:" || !window.Peer) return;

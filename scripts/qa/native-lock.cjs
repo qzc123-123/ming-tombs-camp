@@ -20,20 +20,25 @@ const reportPath =
     relativeInput: "unverified",
     captureRelease: "unverified",
     captureReentry: "unverified",
+    journalReturn: "unverified",
     roomBounds: "unverified",
     resize: "unverified",
   };
   try {
+    console.log("[capture] Browser started");
     report.browser = await a.call("Browser.getVersion");
+    console.log("[capture] Entering garden");
     await boot(a, 1440, 940, 1, "native-lock", true);
     await wait(300);
     const capture = await a.evaluate("!!document.pointerLockElement");
     report.captured = capture;
     report.gpu = await a.evaluate("garden.gpu");
     report.reason = capture ? null : await a.evaluate("garden.captureFailure");
+    console.log("[capture] Acquired:", capture, report.reason);
     if (report.required)
       assert.ok(capture, "Capture is required: " + report.reason);
     if (capture) {
+      console.log("[capture] Checking relative movement");
       await a.evaluate(
         'window.rawMoves=[];window.addEventListener("pointermove",e=>rawMoves.push({dx:e.movementX,dy:e.movementY,trusted:e.isTrusted}));',
       );
@@ -55,6 +60,7 @@ const reportPath =
       report.relativeInput = "passed";
     }
     await open(a, "lodge");
+    console.log("[capture] Entered lodge");
     if (capture) {
       await mouse(a, "mouseMoved", 4000, 4000);
       assert.ok(
@@ -81,14 +87,40 @@ const reportPath =
     );
     report.resize = "passed";
     await close(a);
+    console.log("[capture] Returned outside");
+    if (capture) {
+      const beforePanel = await a.evaluate("({...garden.pointer.world})");
+      await press(a, "m", "KeyM");
+      await until(
+        a,
+        'document.getElementById("journal").open&&!document.pointerLockElement',
+        "Journal releases capture for UI input",
+      );
+      await pointClick(a, 'document.querySelector("#journal .close")');
+      await until(
+        a,
+        '!document.getElementById("journal").open&&!!document.pointerLockElement',
+        "Closing the journal restores capture",
+      );
+      const afterPanel = await a.evaluate("({...garden.pointer.world})");
+      assert.ok(
+        Math.hypot(afterPanel.x - beforePanel.x, afterPanel.y - beforePanel.y) <
+          0.1,
+        "Journal returns to the same world position",
+      );
+      report.journalReturn = "passed";
+      console.log("[capture] Journal returned to captured world position");
+    }
     await press(a, "Escape", "Escape");
     if (capture) {
       await until(a, "!document.pointerLockElement", "Escape releases capture");
       report.captureRelease = "passed";
+      console.log("[capture] Escape released capture");
       await wait(1100);
       await press(a, "l", "KeyL");
       await until(a, "!!document.pointerLockElement", "L re-enters capture");
       report.captureReentry = "passed";
+      console.log("[capture] L restored capture");
       await press(a, "Escape", "Escape");
       await until(
         a,
@@ -104,6 +136,11 @@ const reportPath =
   } catch (error) {
     report.failure = error.message;
     report.errors = a.errors;
+    report.stateAtFailure = await a
+      .evaluate(
+        "({focused:document.hasFocus(),visibility:document.visibilityState,captured:!!document.pointerLockElement,entered:window.garden?.entered,frames:window.garden?.metrics?.frames,reason:window.garden?.captureFailure})",
+      )
+      .catch((e) => ({ failure: e.message }));
     await a.shot("native-capture-failure").catch(() => {});
     throw error;
   } finally {
