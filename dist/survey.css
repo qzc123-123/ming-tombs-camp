@@ -1,0 +1,24 @@
+.survey-target{position:absolute;z-index:4;display:block;padding:0;pointer-events:auto;cursor:pointer;
+  border:2px solid transparent;border-radius:48% 47% 31% 33%;background:transparent;transition:border-color .18s,box-shadow .18s}
+.survey-target:is(:hover,:focus-visible){border-color:#fff3c9b5;box-shadow:0 0 9px #fff3c994,inset 0 0 7px #fdf1ce44}
+.survey-target.survey-selected{border-color:#f6d18a;box-shadow:0 0 9px #fff5b5e0,inset 0 0 9px #fff3b96a}
+.survey-target.survey-recorded{border-color:transparent}
+.survey-target.survey-recorded:focus-visible{border-color:#fff5c6}
+.survey-arc{position:absolute;inset:0;z-index:1604;width:100%;height:100%;pointer-events:none}
+.survey-arc path{fill:none;stroke:#fff4b9;stroke-width:3;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;
+  filter:drop-shadow(0 1px 3px #8c653d);animation:survey-link 1.2s ease-out both}
+@keyframes survey-link{0%{stroke-dashoffset:1;opacity:.7}38%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+.survey-card{position:absolute;z-index:6;bottom:58px;left:50%;transform:translateX(-50%);
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 18px;align-items:center;width:min(470px,calc(100% - 95px));
+  padding:10px 13px 11px 15px;border-radius:10px;border:1px solid #81694a;background:#fff5d9;
+  box-shadow:0 3px 0 #564a376e;color:#3e4938;font-size:14px;line-height:1.4}
+.survey-card strong{font:750 15px/1.15 system-ui,sans-serif}
+.survey-progress{display:flex;align-items:center;gap:7px;justify-self:end;font-size:11px;color:#766239}
+.survey-dots{display:flex;gap:3px}
+.survey-dots i{width:6px;height:6px;border-radius:50%;background:#d5c298}
+.survey-dots .survey-done{background:#a96947}
+.survey-prompt{min-height:1.4em;font-size:13px}
+.survey-card button{padding:4px 6px;border-radius:5px;font-size:12px;text-decoration:underline;text-underline-offset:2px}
+#stage:has(#activityViewport:not([hidden]),#campMenu:not([hidden])) .survey-card{display:none}
+.poi.survey-next{box-shadow:0 0 0 2px #f6d38e,0 3px 0 #485a3e93;animation:survey-glow 2.1s ease-in-out infinite alternate}
+@keyframes survey-glow{from{box-shadow:0 0 0 2px #f6d38e,0 3px 0 #485a3e93}to{box-shadow:0 0 0 3px #f5e8aa,0 0 10px #ffe697,0 3px 0 #485a3e93}}

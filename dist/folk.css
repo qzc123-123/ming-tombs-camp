@@ -1,0 +1,12 @@
+.folk-room{--folk-ink:#403a2e;--folk-leaf:#315c45;--folk-line:#cabd9e;display:grid;gap:10px;color:var(--folk-ink);font-family:system-ui,"PingFang SC",sans-serif;line-height:1.5;min-width:0}
+.folk-room *{box-sizing:border-box}
+.folk-view{position:relative;width:100%;overflow:hidden;border-radius:15px;background:#d2d6a7;border:1px solid #887656;isolation:isolate}
+.folk-view canvas{display:block;width:100%;height:auto;aspect-ratio:760/370;touch-action:none;cursor:crosshair}
+.folk-status{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 2px;font-size:14px;line-height:1.55}
+.folk-status .folk-goal{font-weight:650;color:var(--folk-leaf);white-space:nowrap;font-variant-numeric:tabular-nums}
+.folk-actions{display:flex;flex-wrap:wrap;gap:6px;padding:1px}
+.folk-actions button{appearance:none;touch-action:manipulation;border:1px solid var(--folk-line);border-radius:8px;color:var(--folk-ink);padding:6px 11px;background:#fff9e9;box-shadow:0 1px 0 #b5a687;font:600 14px/1.35 system-ui,"PingFang SC",sans-serif;cursor:pointer;min-height:35px}
+.folk-actions button:hover,.folk-actions button:focus-visible{background:#f1e4bd;border-color:#756641;outline:2px solid #506c4966;outline-offset:1px}
+.folk-actions button[data-found="true"]{border-color:#8fa991;background:#e2efdb;color:#34583b}
+.folk-actions button:active{transform:translateY(1px);box-shadow:none}
+@media(max-width:520px){.folk-status{font-size:13px}.folk-view{border-radius:10px}.folk-actions button{min-height:40px;padding:7px 10px}}

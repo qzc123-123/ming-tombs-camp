@@ -1,0 +1,37 @@
+.walk-room{font:500 15px/1.5 "PingFang SC","Microsoft YaHei",sans-serif;color:#423f33;display:grid;gap:8px}
+.walk-stage{position:relative;aspect-ratio:650/360;overflow:hidden;isolation:isolate;border:1.5px solid #514937;border-radius:13px;background:#b1c5a1;touch-action:manipulation;user-select:none;line-height:0}
+.walk-stage>svg{width:100%;height:100%;stroke-linejoin:round;stroke-linecap:round;display:block}
+.walk-stage:focus-visible,.walk-tools button:focus-visible{outline:3px solid #26795f;outline-offset:2px}
+.walk-stage [data-index]{cursor:pointer;outline:none}
+.walk-label{opacity:0;transition:opacity .15s;pointer-events:none}
+.walk-label text{font:700 10px "PingFang SC","Microsoft YaHei",sans-serif;fill:#453f30}
+.walk-stage [data-index]:hover .walk-label,.walk-stage [data-index]:focus-visible .walk-label,.walk-stage .walk-near .walk-label{opacity:1}
+.walk-stage [data-index]:hover .walk-object,.walk-stage [data-index]:focus-visible .walk-object{filter:drop-shadow(0 0 2px #fff9ce)}
+.walk-object,.walk-pennant{transform-box:fill-box;transform-origin:bottom center}
+.walk-pennant{animation:walk-flag 2s ease-in-out infinite alternate;transform-origin:left center}
+.walk-caption{position:absolute;top:8px;left:10px;background:#954c38;color:#fff4d3;writing-mode:vertical-rl;border:2px solid #c88e66;box-shadow:0 0 0 1px #804f39;border-radius:3px;padding:3px;font:600 12px/1.1 "Songti SC",serif;pointer-events:none}
+.walk-rail,.walk-track,.walk-tools,.walk-beads{display:flex;align-items:center}
+.walk-rail{justify-content:space-between;gap:7px;margin-top:2px}
+.walk-track{gap:7px;white-space:nowrap;font-size:13px}
+.walk-rail>span{font-size:12px;color:#655c4b}
+.walk-beads{gap:4px}
+.walk-beads i{display:block;width:9px;height:9px;box-sizing:border-box;border-radius:50%;background:#ebdfc6;border:1px solid #99835e}
+.walk-beads .set{background:#ab6446;border-color:#915638}
+.walk-status{margin:0!important;min-height:1.55em;font:inherit!important;color:#453e31!important}
+.walk-tools{flex-wrap:wrap;gap:6px}
+.walk-tools button{cursor:pointer;border:1px solid #9c8666;background:#fff5df;color:#4d4634;border-radius:7px;padding:6px 11px;min-height:34px;font:600 14px/1.3 "PingFang SC","Microsoft YaHei",sans-serif;box-shadow:0 1px 0 #a28b65}
+.walk-tools button:hover{background:#f6dfaf}
+.walk-tools button:active{transform:translateY(1px)}
+@keyframes walk-flag{to{transform:scaleY(.9) skewY(2deg)}}
+@media (prefers-reduced-motion:reduce){.walk-room *{animation:none!important;transition:none!important}}
+.walk-emote{font-size:13px;paint-order:stroke;stroke:#fff1ce;stroke-width:2px}
+.walk-peer .walk-hat{font-size:14px}
+.walk-peer .walk-name{font:650 7px system-ui,sans-serif;fill:#253d30;paint-order:stroke;stroke:#fff6da;stroke-width:2.3px}
+.room-threshold path{opacity:.75;transition:opacity .12s}
+.room-threshold:is(:hover,:focus-visible,.walk-near) path{opacity:1;filter:drop-shadow(0 0 1px #846a43)}
+.walk-pointer {transform:scale(var(--walk-avatar-scale,1));transform-origin:0 0}
+.walk-peer .walk-pointer path{fill:#e4edd3}
+.walk-dust{animation:room-dust 4.2s ease-in-out infinite alternate}
+.walk-water{animation:room-water 3.4s ease-in-out infinite alternate}
+@keyframes room-dust{from {opacity:.35;translate:0 0}to {opacity:.83;translate:5px -7px}}
+@keyframes room-water{from {opacity:.48;translate:-3px 0}to {opacity:.78;translate:3px -2px}}

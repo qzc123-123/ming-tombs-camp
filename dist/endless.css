@@ -1,0 +1,66 @@
+.endless-landscape {position:absolute;inset:0;pointer-events:none;z-index:0}
+#world {z-index:1}
+#world>.terrain {opacity:0}
+#notice,.survey-card,.stream-card,.trail-card,.camp-menu .task,
+.activity-entry,.walk-status,.walk-caption,.folk-status,.toy-info,
+.lantern-caption,.lantern-pin span {display:none!important}
+.poi,.poi.feature,.poi.subpoi {
+  opacity:0;
+  background:transparent;
+  color:transparent;
+  box-shadow:none;
+  border:0;
+  min-width:48px;
+  min-height:42px;
+}
+.poi::before,.poi::after,.poi svg,.poi span {display:none!important}
+.poi:hover,.poi:focus-visible {
+  opacity:1;
+  background:radial-gradient(ellipse,#ffe8a133,transparent 72%);
+  outline:1px solid #fff2c277;
+  border-radius:50%;
+  box-shadow:0 0 16px #ffe5a64d;
+}
+.avatar small {display:none}
+.avatar .hat {filter:drop-shadow(0 1px 1px #5c603d66)}
+#activityBack {opacity:.25;transition:opacity .2s}
+#activityBack:is(:hover,:focus-visible){opacity:1}
+dialog.welcome {
+  width:100%;
+  max-width:none;
+  height:100%;
+  max-height:none;
+  margin:0;
+  border:0;
+  background:#1f44272b;
+  box-shadow:none;
+  border-radius:0;
+  display:grid;
+  place-items:center;
+}
+dialog.welcome .panel-header {display:none}
+dialog.welcome #content {padding:0}
+dialog.welcome::backdrop {backdrop-filter:blur(1.5px);background:#1d342a12}
+.quiet-entry {
+  color:#fff5d1;
+  text-align:center;
+  padding:35px 50px;
+  text-shadow:0 3px 9px #274329b3;
+}
+.quiet-entry>span {font:600 13px/1.6 'Songti SC',serif;letter-spacing:.55em;margin-left:.55em}
+.quiet-entry h2 {font:700 76px/1.4 'Songti SC','Noto Serif SC',serif;letter-spacing:.16em;margin-left:.16em}
+.quiet-entry .btn.primary {
+  border:1px solid #fff3bdba;
+  color:#fff4d0;
+  background:#244e36db;
+  min-width:112px;
+  margin-top:24px;
+  padding:10px 24px;
+  letter-spacing:.4em;
+  text-indent:.4em;
+  box-shadow:0 3px 0 #183c2d63;
+}
+.scene-chime:hover {filter:drop-shadow(0 0 5px #ffe6aa)}
+
+.folk-actions {opacity:0;pointer-events:none}
+.folk-actions:focus-within {opacity:1;pointer-events:auto}

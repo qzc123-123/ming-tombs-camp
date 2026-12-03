@@ -1,0 +1,147 @@
+.trail-lane {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  overflow:visible;
+  fill:none;
+  pointer-events:none;
+}
+.trail-lane-edge,.trail-lane-steps {stroke-linecap:round;stroke-linejoin:round}
+.trail-lane-edge {stroke:#453e2c;stroke-width:6;stroke-dasharray:3 15;opacity:.48}
+.trail-lane-steps {stroke:#fff0ba;stroke-width:3;stroke-dasharray:3 15;opacity:.89}
+.trail-flag {
+  position:absolute;
+  width:49px;
+  height:46px;
+  transform:translate(-50%,-100%);
+  border:0;
+  pointer-events:none;
+  opacity:.8;
+}
+.trail-foot {
+  position:absolute;
+  right:1px;
+  bottom:-6px;
+  width:46px;
+  height:14px;
+  border:2px solid #fff4b5aa;
+  border-radius:50%;
+  background:#f2d98253;
+  box-shadow:0 2px 0 #5d583f67;
+}
+.trail-post {
+  position:absolute;
+  bottom:1px;
+  left:21px;
+  width:4px;
+  height:36px;
+  border-radius:3px;
+  border-left:1px solid #c99559;
+  background:#715338;
+  box-shadow:1px 1px 0 #50423466;
+}
+.trail-cloth {
+  position:absolute;
+  top:11px;
+  left:24px;
+  width:21px;
+  height:14px;
+  clip-path:polygon(0 0,100% 15%,82% 48%,100% 78%,0 100%);
+  background:linear-gradient(#d38a4a 12%,#a65735 13% 83%,#7a4b31 84%);
+  transform-origin:left center;
+}
+.trail-flag[data-state='past'] {opacity:.4}
+.trail-flag[data-state='past'] .trail-cloth {background:#69845a}
+.trail-flag[data-state='next'] {opacity:1;z-index:1}
+.trail-flag[data-state='next'] .trail-foot {
+  border-color:#fff6bf;
+  background:#ffe29a97;
+  box-shadow:0 0 13px #ffda7bc0;
+  animation:trail-foot-wave 1.15s ease-in-out infinite;
+}
+.trail-flag[data-state='next'] .trail-cloth {
+  background:linear-gradient(#f7d390 12%,#b75134 13% 83%,#e4a069 84%);
+  animation:trail-breeze 1.4s ease-in-out infinite alternate;
+}
+.trail-flag[data-finish='true'] .trail-cloth {
+  background:conic-gradient(#ecd69b 25%,#495f47 0 50%,#ecd69b 0 75%,#495f47 0) 0 0/8px 8px;
+}
+@keyframes trail-foot-wave {50% {transform:scale(1.16);opacity:.68}}
+@keyframes trail-breeze {50% {transform:scaleX(.81) skewY(-9deg)}}
+.trail-card {
+  position:absolute;
+  z-index:5;
+  bottom:17px;
+  left:50%;
+  width:min(332px,calc(100% - 145px));
+  display:grid;
+  grid-template-columns:1fr auto;
+  align-items:center;
+  gap:4px 12px;
+  padding:9px 12px 10px;
+  transform:translateX(-50%);
+  border:1px solid #edd7a16b;
+  border-radius:11px;
+  background:#19392ff0;
+  box-shadow:0 3px 11px #233f35a6;
+  color:#fff2d0;
+}
+.trail-card .trail-title {display:flex;align-items:baseline;gap:9px}
+.trail-card strong {font-size:13px;white-space:nowrap}
+.trail-clock {font:700 15px ui-monospace,monospace;font-variant-numeric:tabular-nums;color:#f9d680}
+.trail-best {font-size:11px;color:#dfcfaa;white-space:nowrap;justify-self:end}
+.trail-card progress {grid-column:1/-1;height:3px;width:100%;border:0;border-radius:9px;overflow:hidden;background:#4e6a56}
+.trail-card progress::-webkit-progress-bar {background:#4e6a56}
+.trail-card progress::-webkit-progress-value {background:#efc26f}
+.trail-card progress::-moz-progress-bar {background:#efc26f}
+.trail-hint {font-size:11px;line-height:1.35}
+.trail-card button {justify-self:end;padding:2px 3px;color:#ffdb8d;font-size:11px;border-radius:4px}
+#activityViewport:not([hidden])~.trail-card,#campMenu:not([hidden])~.trail-card {display:none}
+#stage:has(.trail-card:not([hidden])) #notice {bottom:90px}
+.wayside-sunlit {
+  position:absolute;
+  width:117px;
+  height:69px;
+  transform:translate(-50%,-50%) rotate(-15deg);
+  border-radius:50%;
+  pointer-events:none;
+  background:radial-gradient(ellipse at center,#f9e4a165,#f2cf7b29 46%,transparent 72%);
+  opacity:.65;
+}
+.wayside-sunlit.warming {
+  background:radial-gradient(ellipse at center,#ffe6a3c9,#ffd77d4a 46%,transparent 72%);
+  opacity:calc(.55 + var(--sun-progress,0) * .45);
+  animation:sun-gleam 3.6s ease-in-out infinite alternate;
+}
+.wayside-sunlit.warming::after {
+  content:'';
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:48px;
+  height:48px;
+  transform:translate(-50%,-50%) rotate(15deg);
+  border-radius:50%;
+  mask-image:radial-gradient(circle,transparent 58%,#000 61% 70%,transparent 72%);
+  background:conic-gradient(#fff1b2 calc(var(--sun-progress,0) * 1turn),#9d653637 0);
+}
+@keyframes sun-gleam {to {scale:1.08}}
+.avatar .arrowhead {transition:transform .22s cubic-bezier(.21,.63,.32,1.45)}
+.avatar.wayside-seated .arrowhead {transform:translate(2px,4px) rotate(13deg) scale(.88,.79)}
+.avatar.wayside-basking .arrowhead {transform:translate(6px,5px) rotate(28deg) scale(.87)}
+.avatar.wayside-seated .hat,.avatar.wayside-basking .hat {translate:3px 6px}
+.avatar.wayside-seated::before,.avatar.wayside-basking::before {
+  content:'';
+  position:absolute;
+  width:23px;
+  height:6px;
+  top:28px;
+  left:-1px;
+  border-radius:50%;
+  background:#37362642;
+}
+@media(prefers-reduced-motion:reduce){
+  .trail-flag[data-state='next'] :is(.trail-foot,.trail-cloth),.wayside-sunlit.warming {animation:none}
+  .avatar .arrowhead {transition:none}
+}

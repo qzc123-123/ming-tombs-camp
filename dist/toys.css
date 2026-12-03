@@ -1,0 +1,22 @@
+.toy-shell{--toy-ink:#343b2d;--toy-paper:#fff9e8;display:grid;gap:12px;color:var(--toy-ink);font:500 15px/1.5 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+.toy-view{position:relative;isolation:isolate;margin:0;aspect-ratio:560/285;overflow:hidden;border:1.5px solid #48503a;border-radius:14px;background:#aed397;box-shadow:inset 0 0 0 3px #fff5;touch-action:none;user-select:none}
+.toy-view>svg,.toy-view>canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
+.toy-view canvas{touch-action:none;cursor:crosshair}
+.toy-view svg [data-action]{cursor:pointer;outline:none}
+.toy-view svg [data-action]:focus-visible{filter:drop-shadow(0 0 3px white) drop-shadow(0 0 3px #242c20)}
+.toy-view svg text{font-family:"Songti SC","STSong",Georgia,serif;pointer-events:none}
+.toy-info{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.toy-info p{margin:0!important;color:#3b4537!important;font:inherit!important;flex:1 1 170px}
+.toy-actions{display:flex;flex-wrap:wrap;gap:7px}
+.toy-actions button{border:1px solid #43533e;border-radius:8px;background:#385542;color:white;padding:7px 14px;font:600 14px/1.4 inherit;font-family:inherit;cursor:pointer;box-shadow:0 2px 0 #233d2e;min-height:36px}
+.toy-actions button:active{transform:translateY(1px);box-shadow:none}
+.toy-info[data-done="yes"] p{color:#196143!important}
+.toy-view .toy-point{animation:toy-point 1.3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.toy-view .toy-flame{animation:toy-flame .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:bottom}
+.toy-view .toy-sway{animation:toy-sway 3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:bottom}
+.toy-view .toy-hit{animation:toy-hit .4s ease-out;transform-box:fill-box;transform-origin:top center}
+@keyframes toy-point{50%{opacity:.55}}
+@keyframes toy-flame{to{transform:scale(.87,1.11)}}
+@keyframes toy-sway{to{transform:rotate(3deg)}}
+@keyframes toy-hit{25%{transform:rotate(8deg)}65%{transform:rotate(-5deg)}}
+@media(prefers-reduced-motion:reduce){.toy-view *{animation:none!important}}
