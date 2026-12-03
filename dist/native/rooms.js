@@ -183,41 +183,93 @@
     return c;
   }
   function studio(g, kind) {
+    const panel =
+      {
+        lodge: "#557764",
+        kiln: "#8d6244",
+        timber: "#916941",
+        library: "#695b42",
+        pot: "#74814e",
+        drum: "#855b45",
+      }[kind] || "#60735b";
     shape(
       g,
-      "studio-wall",
+      "studio-wall-" + kind,
       A.box(-900, -600, 3000, 1600, "#d9c496", 0, "none") +
-        A.path("M0 252H1200V900H0Z", "#d2ae79", "none"),
+        A.path("M0 252H1200V900H0Z", "#c69b61", "none") +
+        A.path("M0 197H1200V253H0Z", panel, "#4e402d", 2) +
+        Array.from({ length: 15 }, (_, i) =>
+          A.path(
+            `M${i * 80 + 3} 204v42m8-38h58v31H${i * 80 + 11}Z`,
+            "none",
+            "#2f493c",
+            1,
+          ),
+        ).join("") +
+        A.path("M0 197H1200M0 251H1200", "none", "#af8050", 6),
       0,
       0,
       g.ground,
     );
     const floor = new Graphics();
-    for (let i = 0; i < 18; i++) {
-      const y = 265 + i * 37;
-      floor
-        .moveTo(-20, y)
-        .lineTo(1220, y)
-        .stroke({ color: 0xb48d5b, width: 1.3, alpha: 0.8 });
-      for (let j = 0; j < 7; j++) {
-        const x = j * 212 + (i % 2) * 89;
+    const wood = [0xc49a60, 0xc2975d, 0xcda267, 0xbe9156, 0xcea56e];
+    const project = (x, y) => 600 + (x - 600) * (1 + (y - 253) / 1050);
+    for (let j = -5; j < 25; j++) {
+      const phase = ((j % 3) + 3) % 3,
+        rows = [
+          253,
+          335 + phase * 51,
+          555 + phase * 47,
+          807 + phase * 42,
+          1050,
+        ];
+      for (let i = 0; i < rows.length - 1; i++) {
+        const top = rows[i],
+          bottom = rows[i + 1],
+          x = j * 66,
+          a = project(x, top),
+          b = project(x + 66, top),
+          c = project(x + 66, bottom),
+          d = project(x, bottom);
         floor
-          .moveTo(x, y)
-          .lineTo(x - 8, y + 37)
-          .stroke({ color: 0xb48d5b, width: 1.2, alpha: 0.7 });
+          .poly([a, top, b, top, c, bottom, d, bottom])
+          .fill(wood[(((j + i * 3) % 5) + 5) % 5])
+          .stroke({ color: 0x6e4b30, width: 1.15, alpha: 0.7 });
+        const mid = (top + bottom) / 2;
+        for (const f of [0.24, 0.68]) {
+          const start = project(x + f * 66, top + 12),
+            end = project(x + f * 66, bottom - 14),
+            center = project(x + f * 66, mid);
+          floor
+            .moveTo(start, top + 12)
+            .bezierCurveTo(
+              center - 3,
+              mid - 26,
+              center + 3,
+              mid + 19,
+              end,
+              bottom - 14,
+            )
+            .stroke({
+              color: f < 0.5 ? 0xa57a46 : 0xe0b479,
+              width: 0.9,
+              alpha: 0.6,
+            });
+        }
         floor
-          .moveTo(x + 21, y + 15)
-          .quadraticCurveTo(x + 67, y + 10, x + 112, y + 14)
-          .stroke({ color: 0xe3c693, width: 1, alpha: 0.55 });
+          .circle(a + 6, top + 6, 0.8)
+          .circle(b - 6, top + 6, 0.8)
+          .fill({ color: 0x795736, alpha: 0.75 });
       }
     }
     g.ground.addChild(floor);
-    for (const x of [80, 320, 870]) {
+    for (const x of kind === "kiln" ? [420, 870] : [80, 420, 870]) {
       shape(
         g,
         "studio-window",
-        A.box(0, 0, 172, 142, "#a78a5d", 4) +
-          A.box(8, 8, 156, 126, "#b7d2ad", 1, "#88764e") +
+        A.box(0, 0, 172, 142, "#976841", 4) +
+          A.box(5, 5, 162, 132, "#dab77d", 2, "#493e2d", 1.4) +
+          A.box(11, 11, 150, 120, "#b9d3ae", 1, "#755531") +
           A.path(
             "M8 118l28-45 28 18 29-39 27 25 44-17v75H8Z",
             "#83a477",
@@ -227,7 +279,8 @@
           Array.from({ length: 5 }, (_, i) =>
             A.path(`M${23 + i * 30} 8v126`, "none", "#a98454", 4),
           ).join("") +
-          A.path("M8 46h156M8 88h156", "none", "#a98454", 4),
+          A.path("M8 46h156M8 88h156", "none", "#a98454", 4) +
+          A.path("M-7 143h187l-5 8H-3Z", "#9a6d42", "#493e2d", 1.5),
         x,
         57,
         g.ground,
@@ -236,10 +289,15 @@
     shape(
       g,
       "studio-beam",
-      A.box(-20, 0, 1240, 25, "#9f7550", 0) +
-        A.box(-20, 24, 1240, 12, "#bc9360", 0) +
-        A.box(-10, 236, 1220, 18, "#b38a5b", 0) +
-        A.path("M20 34v226m1142-226v226", "none", "#ab6e4d", 20),
+      A.path("M-20-4H1220V27Q589 36-20 26Z", "#8a5636") +
+        A.path("M-20 27Q590 37 1220 27v10H-20Z", "#c58b4d") +
+        A.path("M-10 246H1210V257H-10Z", "#a87a45") +
+        A.path("M20 34v226m1142-226v226", "none", "#9b603c", 20) +
+        A.path("M16 44v203m1142-203v203", "none", "#c38451", 3) +
+        A.path(
+          "M30 37q6 25 30 24v-12q-13 0-17-12m1109 0q-6 25-30 24v-12q13 0 17-12",
+          "#ad7845",
+        ),
       0,
       0,
       g.ground,
@@ -365,12 +423,10 @@
     for (let i = 0; i < 130; i++) {
       const x = 10 + ((i * 167.129) % 1190),
         y = 15 + ((i * 79.317) % 610);
-      stars
-        .circle(x, y, 0.7 + (i % 3) * 0.38)
-        .fill({
-          color: i % 5 ? 0xe4ddb5 : 0xaed6cb,
-          alpha: 0.4 + (i % 5) * 0.1,
-        });
+      stars.circle(x, y, 0.7 + (i % 3) * 0.38).fill({
+        color: i % 5 ? 0xe4ddb5 : 0xaed6cb,
+        alpha: 0.4 + (i % 5) * 0.1,
+      });
     }
     g.ground.addChild(stars);
   }
@@ -567,13 +623,13 @@
   };
   builders.kiln = (g, s) => {
     const hour = g.add("hourglass", 470, 575, { action: "hourglass" }),
-      stone = g.add("stonebase", 760, 600, { action: "hotstone" }),
+      stone = g.add("hotstones", 760, 600, { action: "hotstone" }),
       can = g.add("can", 930, 617, { action: "can" });
     g.can = can;
     g.add("table", 470, 653, { interactive: false });
     hour.node.zIndex = 654;
     const tile = g.add("table", 260, 540, { interactive: false });
-    shape(
+    const samples = shape(
       g,
       "tile-samples",
       A.path("M-57 0q-8-22 7-24q12-3 21 13l-5 10Z", "#cfac58") +
@@ -582,6 +638,7 @@
       260,
       464,
     );
+    samples.zIndex = tile.y + 1;
     s.flipped ??= false;
     s.flip ??= { value: 0, velocity: 0 };
     s.sand ??= 0;
@@ -609,22 +666,99 @@
       if (s.sand === 1 && s.flipped) g.award("folk:kiln", "灯下识材");
       return true;
     };
-    touch(g, stone, () => {
-      s.steam = 2.4;
-      g.cue("pour", stone.x, stone.y);
-    });
+    s.heat ??= 0.48;
+    s.fuel ??= 0.4;
+    s.steam ??= 0;
+    s.vapor ??= 0;
+    const fuel = shape(
+      g,
+      "heater-fuel-basket",
+      A.path("M944 460l8 35q26 12 51-1l8-34Z", "#bd8b50") +
+        A.path("M944 460q32 13 67 0q-31-14-67 0Z", "#65563e") +
+        A.path("M951 457l5-19 15-3 10 20m0 4 2-20 15 1 5 18", "#535647") +
+        A.path(
+          "M958 468l6 24m11-22 3 25m10-25 2 23m9-27-2 22",
+          "none",
+          "#e1b773",
+          1.8,
+        ),
+      0,
+      0,
+    );
+    const feeder = {
+      kind: "fuel-basket",
+      x: 977,
+      y: 488,
+      node: fuel,
+      state: {},
+      hit: (x, y) => Math.abs(x) < 40 && y > -59 && y < 12,
+      interact: () => {
+        s.fuel = Math.min(1, s.fuel + 0.3);
+        g.cue("wood", 760, 600);
+        g.burst(760, 563, 0xf1b257, 7);
+      },
+    };
+    g.objects.push(feeder);
+    g.interactives.push(feeder);
+    shape(
+      g,
+      "heat-gauge",
+      A.box(1018, 273, 59, 139, "#9b6d43", 12) +
+        A.box(1033, 288, 29, 110, "#e6d9af", 8) +
+        A.path("M1050 298v77", "none", "#9c9270", 8) +
+        A.ell(1050, 383, 10, 10, "#8b7760"),
+      0,
+      0,
+      g.ground,
+    );
+    // The thermometer belongs to the exhibit, rather than to a HUD.
+    const mercury = new Graphics();
+    g.ground.addChild(mercury);
+    const needle = { value: s.heat, velocity: 0 };
+    touch(g, stone, () => g.cue("tap", stone.x, stone.y));
+    stone.waterSurface = { x: 0, y: -50, radius: 76 };
+    stone.onWater = (amount) => {
+      const energy = Math.max(0, s.heat - 0.12);
+      s.heat = Math.max(0.08, s.heat - amount * 0.24);
+      s.steam = Math.min(2, s.steam + amount * energy * 5);
+      if (energy > 0.14) {
+        s.wetTime = (s.wetTime || 0) + amount;
+        if (s.wetTime > 0.5) {
+          s.wetTime = 0;
+          g.cue("pour", stone.x, stone.y);
+          g.award("kiln:steam");
+        }
+      }
+    };
     stone.update = (dt, t) => {
-      if (s.steam > 0) {
-        s.steam -= dt;
-        if (Math.random() < dt * 25)
-          g.particle(stone.x + (Math.random() - 0.5) * 60, stone.y - 55, {
-            vx: (Math.random() - 0.5) * 16,
-            vy: -28 - Math.random() * 20,
-            life: 1.5,
-            size: 3,
-            color: 0xf2ebd6,
-            type: "steam",
-          });
+      s.fuel = Math.max(0, s.fuel - dt * 0.015);
+      s.heat += (0.08 + s.fuel * 0.92 - s.heat) * (1 - Math.exp(-dt * 0.16));
+      stone.rig.glow.alpha =
+        clamp(s.heat * 1.5, 0, 1) * (0.87 + Math.sin(t * 9) * 0.08);
+      const temperature = damp(needle, s.heat, dt, 38, 12);
+      mercury
+        .clear()
+        .roundRect(1047, 375 - temperature * 70, 6, temperature * 70 + 9, 3)
+        .fill(0xc95f3d)
+        .circle(1050, 383, 7)
+        .fill(0xc95f3d);
+      for (let i = 0; i < 6; i++)
+        mercury
+          .moveTo(1056, 304 + i * 13)
+          .lineTo(1060, 304 + i * 13)
+          .stroke({ color: 0x6b634d, width: 1 });
+      s.steam *= Math.exp(-dt * 1.7);
+      s.vapor += Math.min(1, s.steam) * dt * 45;
+      while (s.vapor >= 1) {
+        s.vapor--;
+        g.particle(stone.x + (Math.random() - 0.5) * 65, stone.y - 60, {
+          vx: (Math.random() - 0.5) * 20,
+          vy: -32 - Math.random() * 27,
+          life: 1.3 + Math.random() * 0.8,
+          size: 3,
+          color: 0xf8efd9,
+          type: "steam",
+        });
       }
       return true;
     };

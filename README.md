@@ -4,13 +4,13 @@
 
 明十三陵主题的 PC 光标游园。神道、长陵、定陵处在同一张连续地图上，地图向外继续生成林木、道路与溪流。不设任务栏或固定引导气泡，器物可以直接摆弄，室内可随时进出。
 
-这一版重写了输入、镜头、渲染、物理与动画。主画面由原创分层矢量部件绘制，不再加载上一版的生成图剪影。PixiJS 8.23.0 负责 GPU 场景图，Matter.js 0.20.0 以 120Hz 固定步长模拟；弹簧、关节、形变和部件状态由项目代码控制。图形支持双倍像素密度，钟、木、风、水与回声由 Web Audio 合成。
+这一版重写了输入、镜头、渲染、物理与动画。主画面由原创分层矢量部件绘制，不再加载上一版的生成图剪影。PixiJS 8.23.0 负责 GPU 场景图，Matter.js 0.20.0 以 120Hz 固定步长模拟；弹簧、关节、形变和部件状态由项目代码控制。图形随屏幕实际像素密度更新，钟、木、风、水与回声由 Web Audio 合成。
 
 ## 操作
 
 移动鼠标直接操作光标。入园会尝试捕获鼠标，以相对位移自由漫游；浏览器拒绝捕获时使用系统光标，靠近边缘并移动鼠标可以带动镜头。WASD、方向键、滚轮和中键拖动画面也可漫游。Ctrl + 滚轮缩放，L 切换鼠标捕获，按住右键选择表情，2 键挥手，Esc 离开室内或合上手札。左下角的小书与 M 键可打开舆图、史料、收藏、装饰和声音设置。
 
-按住可拖拽、拨动和抚摸；壶与水罐也能单击拿起，再次点击空地放下。持壶加热后可以向杯中倒茶，水罐可以持续浇花。松手时物件保留运动状态，球可以投掷，风扇和转盘有惯性。
+按住可拖拽、拨动和抚摸；壶与水罐也能单击拿起，再次点击空地放下。持壶加热后可以向杯中倒茶，水罐可以持续浇花；窑间热石遇水冒汽并降温，添炭后重新加热。松手时物件保留运动状态，球可以投掷，风扇和转盘有惯性。
 
 ## 内容
 
@@ -38,9 +38,11 @@ MING_QA_ORIGIN=http://127.0.0.1:8188 MING_QA_PAGE=/index.html node scripts/qa/na
 MING_QA_ORIGIN=http://127.0.0.1:8188 MING_QA_PAGE=/index.html node scripts/qa/native-retina.cjs
 MING_QA_ORIGIN=http://127.0.0.1:8188 MING_QA_PAGE=/index.html node scripts/qa/native-peer.cjs
 MING_QA_ORIGIN=http://127.0.0.1:8188 MING_QA_PAGE=/index.html node scripts/qa/native-lock.cjs
+MING_QA_ORIGIN=http://127.0.0.1:8188 MING_QA_PAGE=/index.html node scripts/qa/native-display.cjs
+MING_QA_ORIGIN=http://127.0.0.1:8188 MING_QA_PAGE=/index.html node scripts/qa/native-water.cjs
 ```
 
-检查使用本机 Chrome 和真实 GPU；可用 `MING_CHROME` 指定浏览器。鼠标捕获在本机自动化会话中被 Chrome 拒绝，该路径会明确标为未验证，不能当作通过。持续鼠标输入、拖拽、房间切换、窗口缩放、双倍像素密度与双浏览器数据通道另有实际检查。
+检查使用本机 Chrome 和真实 GPU；可用 `MING_CHROME` 指定浏览器。本机 macOS 自动化会话拒绝鼠标捕获，另用 Linux 桌面 Chrome 严格检查实际捕获、原始相对位移、Esc 释放、L 重入、手札返回和窗口缩放，必须真正捕获才可通过。CI 使用软件渲染，只验证输入，不能作为帧率证据。持续输入和 4K 帧时间在 Apple M5 的实际 GPU 上测量。1、1.25、2、3 倍像素密度、真实浇水与蒸汽、双浏览器数据通道均另有检查。
 
 `main` 推送后由 GitHub Actions 部署 `dist/`。上一版保留于 `dist/legacy.html`，旧验收脚本和旧生成图只作历史记录，不代表当前实现。
 

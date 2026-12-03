@@ -419,6 +419,59 @@
       );
     return c;
   };
+  A.hotstones = () => {
+    const c = root("hotstones", 134, 34);
+    shade(c, 152, 30);
+    add(
+      c,
+      "stone-heater-legs",
+      path("M-48-5l-5 21h12l7-19m68 0 7 19h12l-5-21", "#624b3c"),
+    );
+    add(
+      c,
+      "stone-heater-bowl",
+      path("M-66-36Q-61 7 0 10Q60 6 66-36Z", "#655e4b") +
+        ell(0, -36, 66, 24, "#373c33", P.ink, 2.2) +
+        path("M-49-26Q-39-1-18 1M-7 4Q25 7 48-10", "none", "#90826a", 2),
+    );
+    const glow = new PIXI.Container();
+    add(
+      glow,
+      "stone-heater-embers",
+      path(
+        "M-48-34l17-14 15 4 16-9 19 12 20-3 15 15-17 11-16-4-15 5-15-10-18 5Z",
+        "#df7744",
+        "#a3462f",
+        1.4,
+      ) + path("M-31-32l15-3 4 9m18-13 12 11 12-5", "none", "#ffc672", 3),
+    );
+    c.addChild(glow);
+    c.rig.glow = glow;
+    for (const [i, x, y] of [
+      [0, -37, -42],
+      [1, 1, -49],
+      [2, 34, -40],
+      [3, -17, -29],
+      [4, 19, -27],
+    ]) {
+      add(
+        c,
+        "heater-stone-" + i,
+        path(
+          `M${x - 20} ${y + 2}q-3-16 11-22q15-5 25 10q6 14-9 19Z`,
+          i % 2 ? "#697263" : "#838879",
+          P.ink,
+          1.6,
+        ) + path(`M${x - 12} ${y - 10}q9-8 18 0`, "none", "#a4a991", 2),
+      );
+    }
+    add(
+      c,
+      "stone-heater-rim",
+      path("M-66-36Q-61-11 0-10Q62-10 66-36", "none", "#a99a78", 3.1),
+    );
+    return c;
+  };
   A.stonebase = () => {
     const c = root("stonebase", 100, 25);
     shade(c, 106, 28);

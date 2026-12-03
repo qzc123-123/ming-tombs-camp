@@ -1,4 +1,5 @@
 {
+  "expressions": "passed",
   "first": {
     "host": true,
     "peers": 1,
@@ -11,6 +12,5 @@
   },
   "errors": [],
   "hostRecovery": true,
-  "sharedPlantRetained": true,
-  "expressions": "passed"
+  "sharedPlantRetained": true
 }

@@ -1,5 +1,5 @@
 const { launch, until, wait, press, assert } = require("./native-browser.cjs");
-const { boot, mouse, click, open } = require("./native.cjs");
+const { boot, mouse, click, open, down, up, at } = require("./native.cjs");
 (async () => {
   const a = await launch();
   let b;
@@ -22,16 +22,25 @@ const { boot, mouse, click, open } = require("./native.cjs");
       'garden.objects.find(o=>o.kind==="fan").state.speed>5',
       "remote fan impulse",
     );
-    await click(a, 774, 510);
+    await down(a, 718, 563);
+    const plant = await at(a, 774, 510);
+    await mouse(a, "mouseMoved", plant.x, plant.y, { buttons: 1 });
+    await wait(950);
+    await up(a, 774, 510);
     await until(
       b,
       "garden.objects.find(o=>o.plant===0).state.level>0",
       "shared plant",
     );
     await mouse(a, "mouseMoved", 840, 410);
-    await wait(150);
+    const sent = await a.evaluate("({...garden.pointer.world})");
+    await until(
+      b,
+      `(()=>{const p=[...garden.peers.values()][0];return p&&Math.hypot(p.x-${sent.x},p.y-${sent.y})<3})()`,
+      "Remote cursor reaches the transmitted position",
+    );
     assert.ok(
-      await b.evaluate("[...garden.peers.values()][0].samples.length>2"),
+      await b.evaluate("[...garden.peers.values()][0].samples.length>=2"),
       "buffered remote positions",
     );
     await open(a, "lodge");

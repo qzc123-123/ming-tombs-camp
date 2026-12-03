@@ -954,9 +954,8 @@
       }
       if (this.drag?.type === "carry" && this.drag.sticky) {
         const d = this.drag;
-        if (hit?.o.kind === "flower" && d.o.kind === "can") {
-          hit.o.state.level = Math.min(1, hit.o.state.level + 0.34);
-          this.water(hit.o);
+        if (d.o.kind === "can" && this.waterReceiver(this.pointer.world)) {
+          d.o.state.pourUntil = this.clock + 0.32;
           return;
         }
         if (
@@ -1057,8 +1056,8 @@
         return;
       }
       if (o.kind === "flower") {
-        o.state.level = Math.min(1, o.state.level + 0.34);
-        this.water(o);
+        o.state.press.velocity += 1.8;
+        this.cue("tap", o.x, o.y);
         return;
       }
       if (o.kind === "stove") {
@@ -1182,6 +1181,52 @@
           .every((p) => p.state.level > 0.99)
       )
         this.award("toy:garden", "满圃春色");
+    }
+    waterReceiver(p) {
+      return this.interactives.find((o) => {
+        if (o.kind !== "flower" && !o.onWater) return false;
+        const surface = o.waterSurface || { x: 0, y: -26, radius: 42 };
+        return (
+          Math.hypot(p.x - o.x - surface.x, p.y - o.y - surface.y) <
+          (surface.radius || 42)
+        );
+      });
+    }
+    pour(o, dt, target) {
+      const s = o.state,
+        body = o.rig.body,
+        angle = body.rotation,
+        x = o.x + 43 * Math.cos(angle) + 3 * Math.sin(angle),
+        y = o.y + body.y + 43 * Math.sin(angle) - 3 * Math.cos(angle),
+        surface = target?.waterSurface || { x: 0, y: -26 },
+        end = target
+          ? { x: target.x + surface.x, y: target.y + surface.y }
+          : { x: x + 18, y: o.y + 8 },
+        flight = clamp(Math.sqrt(Math.max(12, end.y - y) / 400), 0.18, 0.4);
+      s.drops = (s.drops || 0) + dt * 45;
+      while (s.drops >= 1) {
+        s.drops--;
+        this.particle(x + Math.random() * 3, y, {
+          vx: (end.x - x) / flight + (Math.random() - 0.5) * 8,
+          vy: (end.y - y) / flight - 310 * flight,
+          gravity: 620,
+          life: flight,
+          color: 0xd8f3e1,
+          size: 1.2,
+          type: "water",
+          onEnd: () => {
+            if (target?.onWater) target.onWater(1 / 45);
+            else if (target?.kind === "flower") {
+              target.state.wet = (target.state.wet || 0) + 1 / 45;
+              if (target.state.wet >= 0.42) {
+                target.state.wet -= 0.42;
+                target.state.level = Math.min(1, target.state.level + 0.34);
+                this.water(target);
+              }
+            }
+          },
+        });
+      }
     }
     updateObject(o, dt) {
       const s = o.state,
@@ -1317,7 +1362,9 @@
         spring(s.growth, 0.25 + s.level * 0.75, dt, 45, 9);
         r.shoot.scale.set(0.7 + s.growth.value * 0.3, s.growth.value);
         r.bloom.scale.set(clamp(s.level * 1.7 - 0.5, 0, 1));
-        r.shoot.rotation = Math.sin(t * 1.5 + o.x) * 0.045;
+        spring(s.press, 0, dt, 65, 6);
+        r.shoot.rotation =
+          Math.sin(t * 1.5 + o.x) * 0.045 + s.press.value * 0.25;
       }
       if (o.kind === "kettle" || o.kind === "can") {
         const d = this.drag;
@@ -1332,26 +1379,16 @@
           o.y = p.y - d.offset.y;
           o.node.position.set(o.x, o.y);
           o.node.zIndex = o.y + 30;
+          const pouring =
+            o.kind === "can" && (this.pointer.down || s.pourUntil > this.clock);
           r.body.rotation = spring(
             s.angle,
-            clamp(this.pointer.vx / 9000, -0.23, 0.23) +
-              (o.kind === "can" && this.pointer.down ? -0.16 : 0),
+            clamp(this.pointer.vx / 9000, -0.23, 0.23) + (pouring ? 0.48 : 0),
             dt,
             100,
             12,
           );
-          if (o.kind === "can" && this.pointer.down)
-            for (const plant of this.objects.filter((p) => p.kind === "flower"))
-              if (
-                Math.hypot(o.x + 35 - plant.x, o.y - 30 - plant.y + 22) < 42
-              ) {
-                s.pour = (s.pour || 0) + dt;
-                if (s.pour > 0.42) {
-                  s.pour = 0;
-                  plant.state.level = Math.min(1, plant.state.level + 0.34);
-                  this.water(plant);
-                }
-              }
+          if (pouring) this.pour(o, dt, this.waterReceiver(p));
         } else if (s.returning) {
           const q = s.returning;
           q.vx += (q.x - o.x) * 110 * dt;
@@ -1381,8 +1418,6 @@
               size: 3,
               type: "steam",
             });
-          if (s.heat > 0.72 && s.heat < 1.1 && !near)
-            this.award("toy:roast", "松风一盏");
         }
       }
     }
@@ -1420,12 +1455,20 @@
         p.age += dt;
         if (p.age > p.life) {
           this.particles.splice(i, 1);
+          p.onEnd?.();
           continue;
         }
         p.x += p.vx * dt;
-        p.y += p.vy * dt;
+        p.y += p.vy * dt + (p.gravity || 0) * dt * dt * 0.5;
+        p.vy += (p.gravity || 0) * dt;
         const alpha = (1 - p.age / p.life) * 0.72;
-        if (p.type === "steam") {
+        if (p.type === "water") {
+          const length = Math.hypot(p.vx, p.vy) || 1;
+          g.moveTo(p.x, p.y)
+            .lineTo(p.x - (p.vx / length) * 4, p.y - (p.vy / length) * 4)
+            .stroke({ color: 0x75b7b5, width: 2.8, alpha: 0.7 });
+          g.circle(p.x, p.y, p.size).fill({ color: p.color, alpha: 0.9 });
+        } else if (p.type === "steam") {
           g.moveTo(p.x, p.y)
             .bezierCurveTo(
               p.x + 7,
@@ -1484,6 +1527,11 @@
         elapsed = Math.min(interval / 1000, 0.08);
       this.previous = now;
       this.resizeViewport();
+      if (performance.now() - this.pointer.last > 32) {
+        const damping = Math.exp(-elapsed * 18);
+        this.pointer.vx *= damping;
+        this.pointer.vy *= damping;
+      }
       this.metrics.frames++;
       if (interval > 25) this.metrics.longFrames++;
       this.frameTimes.push(interval);

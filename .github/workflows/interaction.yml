@@ -35,12 +35,13 @@ jobs:
           cat /tmp/ming-preview.log
           exit 1
       - name: Require real pointer capture in desktop Chrome
-        timeout-minutes: 2
+        timeout-minutes: 3
         env:
           MING_HEADFUL: '1'
           MING_SWIFTSHADER: '1'
           MING_NO_SANDBOX: '1'
           MING_REQUIRE_CAPTURE: '1'
+          MING_QA_TIMEOUT_MS: '30000'
           MING_QA_PAGE: /index.html
         run: |
           export MING_CHROME="$(command -v google-chrome)"

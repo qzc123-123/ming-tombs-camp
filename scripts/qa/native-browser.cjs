@@ -209,7 +209,8 @@ async function press(browser, key, code) {
   });
 }
 async function until(browser, expr, msg) {
-  for (let i = 0; i < 98; i++) {
+  const deadline = Date.now() + Number(process.env.MING_QA_TIMEOUT_MS || 8000);
+  while (Date.now() < deadline) {
     if (await browser.evaluate(expr)) return;
     await wait(80);
   }

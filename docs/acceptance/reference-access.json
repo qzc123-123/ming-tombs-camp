@@ -1,0 +1,17 @@
+{
+  "url": "https://neal.fun/cursor-camp/",
+  "entered": false,
+  "fullyRendered": false,
+  "failedResources": [],
+  "hydrated": false,
+  "page": {
+    "title": "Just a moment...",
+    "canvases": 0,
+    "text": "neal.fun\nPerforming security verification\n\nThis website uses a security service to protect against malicious bots. This page is displayed while the website verifies you are not a b"
+  },
+  "runtimeErrors": [
+    "403 https://neal.fun/cursor-camp/",
+    "404 https://neal.fun/favicon.ico",
+    "404 https://neal.fun/favicon.ico"
+  ]
+}
