@@ -1,0 +1,194 @@
+{
+  "source": "https://neal.fun/cursor-camp/",
+  "method": "Counts derived from publicly served client map definitions. Presence of a type does not prove its full runtime behavior. No original art or runtime is packaged.",
+  "maps": [
+    {
+      "id": "default",
+      "types": {
+        "ambientAudio": 1,
+        "chair": 4,
+        "clickArea": 1,
+        "concert": 1,
+        "door": 7,
+        "floatie": 1,
+        "gatorade": 1,
+        "hat": 8,
+        "lapTracker": 1,
+        "marshmallow": 1,
+        "merryGoRound": 1,
+        "metal": 3,
+        "metalDetector": 1,
+        "orange": 1,
+        "pinkFloatie": 1,
+        "plant": 1,
+        "riveObject": 9,
+        "river": 3,
+        "rocks": 1,
+        "seashell": 1,
+        "seesaw": 1,
+        "soccerBall": 1,
+        "spatialAudio": 1,
+        "staticImage": 6,
+        "sunbathe": 1,
+        "tetherball": 1,
+        "trigger": 2,
+        "video": 1,
+        "volleyball": 1,
+        "watercan": 1
+      },
+      "riveNames": [
+        "campfire.riv",
+        "fountain.riv",
+        "stage.riv",
+        "hottub.riv",
+        "flags.riv",
+        "lagoon.riv",
+        "ocean.riv",
+        "river.riv",
+        "windsock.riv"
+      ]
+    },
+    {
+      "id": "sauna",
+      "types": {
+        "ambientAudio": 1,
+        "coal": 1,
+        "door": 1,
+        "hat": 1,
+        "hourglass": 1,
+        "light": 1,
+        "riveObject": 1,
+        "spatialAudio": 1,
+        "staticImage": 1,
+        "thermometer": 1,
+        "water": 1
+      },
+      "riveNames": [
+        "woodburner.riv"
+      ]
+    },
+    {
+      "id": "tent",
+      "types": {
+        "cauldron": 1,
+        "chilli": 1,
+        "clickArea": 1,
+        "door": 1,
+        "drum": 1,
+        "gong": 1,
+        "riveObject": 1,
+        "spatialAudio": 1,
+        "wood": 1
+      },
+      "riveNames": [
+        "sun.riv"
+      ]
+    },
+    {
+      "id": "cave",
+      "types": {
+        "ambientAudio": 1,
+        "bat": 1,
+        "door": 2,
+        "hat": 1,
+        "riveObject": 1
+      },
+      "riveNames": [
+        "puddle.riv"
+      ]
+    },
+    {
+      "id": "treehouse",
+      "types": {
+        "ambientAudio": 1,
+        "book": 1,
+        "door": 2,
+        "hat": 1,
+        "radio": 1,
+        "riveObject": 1,
+        "shock": 1,
+        "spatialAudio": 1,
+        "squirrel": 1,
+        "trapdoor": 1
+      },
+      "riveNames": [
+        "flies.riv"
+      ]
+    },
+    {
+      "id": "house-main",
+      "types": {
+        "ambientAudio": 1,
+        "baguette": 1,
+        "cat": 1,
+        "chair": 1,
+        "chandelier": 1,
+        "clickArea": 2,
+        "coffee": 1,
+        "door": 4,
+        "hat": 1,
+        "lockedDoor": 1,
+        "riveObject": 2,
+        "spatialAudio": 1
+      },
+      "riveNames": [
+        "cat.riv",
+        "clock.riv"
+      ]
+    },
+    {
+      "id": "house-cafeteria",
+      "types": {
+        "ambientAudio": 1,
+        "cake": 1,
+        "candle": 1,
+        "door": 2,
+        "hat": 1,
+        "piano": 1
+      },
+      "riveNames": []
+    },
+    {
+      "id": "house-bedroom",
+      "types": {
+        "ambientAudio": 1,
+        "clickArea": 2,
+        "door": 1,
+        "fan": 1,
+        "hat": 1
+      },
+      "riveNames": []
+    },
+    {
+      "id": "house-trophey",
+      "types": {
+        "ambientAudio": 1,
+        "clickArea": 1,
+        "door": 1
+      },
+      "riveNames": []
+    },
+    {
+      "id": "boat",
+      "types": {
+        "ambientAudio": 1,
+        "bell": 1,
+        "door": 1,
+        "hat": 1,
+        "riveObject": 1
+      },
+      "riveNames": [
+        "fishing-rod.riv"
+      ]
+    },
+    {
+      "id": "telescope",
+      "types": {
+        "door": 1,
+        "exitArea": 1,
+        "hoverPoint": 10
+      },
+      "riveNames": []
+    }
+  ]
+}
