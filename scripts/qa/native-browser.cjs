@@ -11,6 +11,9 @@ async function launch() {
       "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     [
       ...(process.env.MING_HEADFUL === "1" ? [] : ["--headless=new"]),
+      ...(process.env.MING_SWIFTSHADER === "1"
+        ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
+        : []),
       "--no-first-run",
       "--no-default-browser-check",
       "--remote-debugging-port=0",
@@ -160,7 +163,9 @@ async function press(browser, key, code) {
           text: "\r",
           unmodifiedText: "\r",
         }
-      : {};
+      : key === "Escape"
+        ? { windowsVirtualKeyCode: 27 }
+        : {};
   await browser.call("Input.dispatchKeyEvent", {
     type: "keyDown",
     key,

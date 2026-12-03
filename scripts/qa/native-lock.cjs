@@ -1,21 +1,58 @@
-const { launch, until, wait, press, assert } = require("./native-browser.cjs");
+const {
+  launch,
+  until,
+  wait,
+  press,
+  assert,
+  pointClick,
+} = require("./native-browser.cjs");
 const { boot, mouse, open, close } = require("./native.cjs");
+const { writeFileSync } = require("node:fs");
+const reportPath =
+  process.env.MING_CAPTURE_REPORT || "/tmp/ming-native-capture-report.json";
+
 (async () => {
   const a = await launch();
+  const report = {
+    platform: process.platform,
+    headful: process.env.MING_HEADFUL === "1",
+    required: process.env.MING_REQUIRE_CAPTURE === "1",
+    relativeInput: "unverified",
+    captureRelease: "unverified",
+    captureReentry: "unverified",
+    roomBounds: "unverified",
+    resize: "unverified",
+  };
   try {
+    report.browser = await a.call("Browser.getVersion");
     await boot(a, 1440, 940, 1, "native-lock", true);
     await wait(300);
     const capture = await a.evaluate("!!document.pointerLockElement");
+    report.captured = capture;
+    report.gpu = await a.evaluate("garden.gpu");
+    report.reason = capture ? null : await a.evaluate("garden.captureFailure");
+    if (report.required)
+      assert.ok(capture, "Capture is required: " + report.reason);
     if (capture) {
+      await a.evaluate(
+        'window.rawMoves=[];window.addEventListener("pointermove",e=>rawMoves.push({dx:e.movementX,dy:e.movementY,trusted:e.isTrusted}));',
+      );
       await mouse(a, "mouseMoved", 720, 470);
       const before = await a.evaluate("({...garden.pointer.world})");
       await mouse(a, "mouseMoved", 800, 500);
       const after = await a.evaluate("({...garden.pointer.world})");
+      report.motion = {
+        before,
+        after,
+        event: await a.evaluate("rawMoves.at(-1)"),
+      };
       assert.ok(
         Math.abs(after.x - before.x - 80) < 0.01 &&
           Math.abs(after.y - before.y - 30) < 0.01,
-        "locked input follows raw deltas",
+        "Locked input follows raw deltas",
       );
+      assert.equal(report.motion.event.trusted, true);
+      report.relativeInput = "passed";
     }
     await open(a, "lodge");
     if (capture) {
@@ -24,8 +61,10 @@ const { boot, mouse, open, close } = require("./native.cjs");
         await a.evaluate(
           "garden.pointer.x<innerWidth&&garden.pointer.y<innerHeight",
         ),
-        "room pointer stays reachable",
+        "Room pointer remains inside viewport",
       );
+      report.roomBounds = "passed";
+      await a.shot("native-captured");
     }
     await a.call("Emulation.setDeviceMetricsOverride", {
       width: 1100,
@@ -38,24 +77,41 @@ const { boot, mouse, open, close } = require("./native.cjs");
       await a.evaluate(
         "garden.camera.zoom<1&&garden.worldToScreen(600,380).x>500&&garden.worldToScreen(600,380).x<600",
       ),
-      "resize keeps scene centered",
+      "Resize keeps scene centered",
     );
+    report.resize = "passed";
     await close(a);
     await press(a, "Escape", "Escape");
-    await a.evaluate("document.exitPointerLock?.()");
+    if (capture) {
+      await until(a, "!document.pointerLockElement", "Escape releases capture");
+      report.captureRelease = "passed";
+      await wait(1100);
+      await press(a, "l", "KeyL");
+      await until(a, "!!document.pointerLockElement", "L re-enters capture");
+      report.captureReentry = "passed";
+      await press(a, "Escape", "Escape");
+      await until(
+        a,
+        "!document.pointerLockElement",
+        "Second escape releases capture",
+      );
+    }
     await wait(100);
     assert.ok(await a.evaluate("garden.cursorNode.visible===false"));
     assert.equal(a.errors.length, 0);
-    console.log({
-      relativeInput: capture ? "passed" : "unverified",
-      reason: capture ? null : await a.evaluate("garden.captureFailure"),
-      resize: "passed",
-      fallback: "passed by native.cjs",
-    });
+    report.errors = a.errors;
+    console.log(JSON.stringify(report, null, 2));
+  } catch (error) {
+    report.failure = error.message;
+    report.errors = a.errors;
+    await a.shot("native-capture-failure").catch(() => {});
+    throw error;
   } finally {
+    writeFileSync(reportPath, JSON.stringify(report, null, 2) + "\n");
+    await a.evaluate("document.exitPointerLock?.()").catch(() => {});
     a.close();
   }
-})().catch((e) => {
-  console.error(e);
+})().catch((error) => {
+  console.error(error);
   process.exitCode = 1;
 });

@@ -1,0 +1,51 @@
+name: Verify captured desktop input
+on:
+  push:
+    paths:
+      - 'dist/native/**'
+      - 'scripts/qa/native*.cjs'
+      - '.github/workflows/interaction.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: captured-input-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  desktop-input:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Start game preview
+        run: |
+          MING_PORT=8202 node scripts/dev.mjs > /tmp/ming-preview.log 2>&1 &
+          for preview_attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:8202/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/ming-preview.log
+          exit 1
+      - name: Require real pointer capture in desktop Chrome
+        env:
+          MING_HEADFUL: '1'
+          MING_SWIFTSHADER: '1'
+          MING_REQUIRE_CAPTURE: '1'
+          MING_QA_PAGE: /index.html
+        run: |
+          export MING_CHROME="$(command -v google-chrome)"
+          xvfb-run --auto-servernum --server-args='-screen 0 1600x1200x24' node scripts/qa/native-lock.cjs
+      - name: Save input evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: captured-input-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            /tmp/ming-native-capture-report.json
+            /tmp/ming-native-captured.png
+            /tmp/ming-native-capture-failure.png
+            /tmp/ming-preview.log
+          if-no-files-found: warn
