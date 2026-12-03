@@ -573,7 +573,9 @@ class TourWorld {
     }
     const {x,y,scale}=this.camera;
     world.style.transform='translate('+x+'px,'+y+'px) scale('+scale+')';
-    this.landscape.draw(now);
+    const indoors=!byId('activityViewport').hidden;
+    this.landscape.canopy.hidden=indoors;
+    if(!indoors)this.landscape.draw(now);
     if(this.ready)this.onAudioFrame?.(now);
     requestAnimationFrame(this.tick);
   }
