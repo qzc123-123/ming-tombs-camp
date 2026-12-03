@@ -12,7 +12,7 @@ const reportPath =
   process.env.MING_CAPTURE_REPORT || "/tmp/ming-native-capture-report.json";
 
 (async () => {
-  const a = await launch();
+  let a;
   const report = {
     platform: process.platform,
     headful: process.env.MING_HEADFUL === "1",
@@ -25,6 +25,7 @@ const reportPath =
     resize: "unverified",
   };
   try {
+    a = await launch();
     console.log("[capture] Browser started");
     report.browser = await a.call("Browser.getVersion");
     console.log("[capture] Entering garden");
@@ -135,18 +136,21 @@ const reportPath =
     console.log(JSON.stringify(report, null, 2));
   } catch (error) {
     report.failure = error.message;
-    report.errors = a.errors;
-    report.stateAtFailure = await a
-      .evaluate(
-        "({focused:document.hasFocus(),visibility:document.visibilityState,captured:!!document.pointerLockElement,entered:window.garden?.entered,frames:window.garden?.metrics?.frames,reason:window.garden?.captureFailure})",
-      )
-      .catch((e) => ({ failure: e.message }));
-    await a.shot("native-capture-failure").catch(() => {});
+    report.errors = a ? a.errors : [];
+    if (a)
+      report.stateAtFailure = await a
+        .evaluate(
+          "({focused:document.hasFocus(),visibility:document.visibilityState,captured:!!document.pointerLockElement,entered:window.garden?.entered,frames:window.garden?.metrics?.frames,reason:window.garden?.captureFailure})",
+        )
+        .catch((e) => ({ failure: e.message }));
+    if (a) await a.shot("native-capture-failure").catch(() => {});
     throw error;
   } finally {
     writeFileSync(reportPath, JSON.stringify(report, null, 2) + "\n");
-    await a.evaluate("document.exitPointerLock?.()").catch(() => {});
-    a.close();
+    if (a) {
+      await a.evaluate("document.exitPointerLock?.()").catch(() => {});
+      a.close();
+    }
   }
 })().catch((error) => {
   console.error(error);

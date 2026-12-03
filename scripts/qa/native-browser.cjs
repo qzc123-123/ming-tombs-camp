@@ -14,16 +14,30 @@ async function launch() {
       ...(process.env.MING_SWIFTSHADER === "1"
         ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
         : []),
+      ...(process.env.MING_NO_SANDBOX === "1" ? ["--no-sandbox"] : []),
       "--no-first-run",
       "--no-default-browser-check",
+      "--password-store=basic",
+      "--use-mock-keychain",
+      "--disable-backgrounding-occluded-windows",
       "--remote-debugging-port=0",
       "--user-data-dir=" + profile,
       "about:blank",
     ],
-    { stdio: "ignore" },
+    { stdio: ["ignore", "ignore", "pipe"] },
   );
+  let startupLog = "",
+    launchError = null;
+  browser.stderr.setEncoding("utf8");
+  browser.stderr.on("data", (chunk) => {
+    startupLog = (startupLog + chunk).slice(-4000);
+  });
+  browser.on("error", (error) => {
+    launchError = error;
+  });
   let port;
   for (let i = 0; i < 80 && !port; i++) {
+    if (launchError || browser.exitCode !== null) break;
     await wait(100);
     try {
       port = readFileSync(profile + "/DevToolsActivePort", "utf8").split(
@@ -31,7 +45,13 @@ async function launch() {
       )[0];
     } catch {}
   }
-  if (!port) throw Error("Chrome did not launch");
+  if (!port) {
+    browser.kill("SIGKILL");
+    browser.stderr.destroy();
+    throw Error(
+      "Chrome did not launch: " + (launchError?.message || startupLog),
+    );
+  }
   const [page] = await (
     await fetch("http://127.0.0.1:" + port + "/json/list")
   ).json();
@@ -140,6 +160,7 @@ async function launch() {
     close() {
       socket.close();
       browser.kill();
+      browser.stderr.destroy();
       const deadline = setTimeout(() => browser.kill("SIGKILL"), 1500);
       deadline.unref();
       browser.once("exit", () => clearTimeout(deadline));
