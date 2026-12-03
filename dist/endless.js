@@ -12,6 +12,9 @@ class EndlessLandscape {
     this.canvas=document.createElement('canvas');this.canvas.className='endless-landscape';
     this.canvas.setAttribute('aria-hidden','true');stage.prepend(this.canvas);
     this.ctx=this.canvas.getContext('2d',{alpha:false});
+    this.canopy=document.createElement('canvas');this.canopy.className='endless-canopy';
+    this.canopy.setAttribute('aria-hidden','true');stage.append(this.canopy);
+    this.foreground=this.canopy.getContext('2d');
     this.width=0;this.height=0;this.density=0;this.tileKey='';
     for(const [id,origin] of Object.entries(atlasOrigins)){
       const img=new Image();img.src='art/'+id+'.webp';
@@ -42,6 +45,8 @@ class EndlessLandscape {
     this.width=w;this.height=h;this.density=d;
     this.canvas.width=Math.round(w*d);this.canvas.height=Math.round(h*d);
     this.canvas.style.width=w+'px';this.canvas.style.height=h+'px';
+    this.canopy.width=this.canvas.width;this.canopy.height=this.canvas.height;
+    this.canopy.style.width=w+'px';this.canopy.style.height=h+'px';
   }
   tile(cx,cy){
     const key=cx+','+cy;
@@ -136,7 +141,13 @@ class EndlessLandscape {
       const x=-74+i*33,y=Math.sin(i*2)*19;c.globalAlpha=.45+Math.sin(now/1100+i)*.22;
       c.beginPath();c.ellipse(x,y,13+Math.sin(now/1800+i)*5,3,0,0,Math.PI);c.stroke();
     }
-    c.globalAlpha=1;c.fillStyle='#a9c968';c.beginPath();c.ellipse(-48,13,13,6,-.15,0,Math.PI*1.8);c.lineTo(-48,13);c.fill();
+    c.globalAlpha=1;
+    if(p.rippleUntil>now){
+      const t=1-(p.rippleUntil-now)/1000;
+      c.globalAlpha=1-t;c.strokeStyle='#e5f4cb';c.lineWidth=2;
+      c.beginPath();c.ellipse(p.rippleX||0,p.rippleY||0,9+t*39,3+t*12,0,0,Math.PI*2);c.stroke();c.globalAlpha=1;
+    }
+    c.fillStyle='#a9c968';c.beginPath();c.ellipse(-48,13,13,6,-.15,0,Math.PI*1.8);c.lineTo(-48,13);c.fill();
     c.restore();
   }
   drawBell(c,p,now){
@@ -185,9 +196,21 @@ class EndlessLandscape {
       else if(p.kind==='pond')this.drawPond(c,p,now);
       else this.drawBell(c,p,now);
     }
+    const front=this.foreground,player=this.globalPosition();
+    front.setTransform(d,0,0,d,0,0);front.clearRect(0,0,this.width,this.height);
+    if(!byId('activityViewport').hidden)return;
+    front.translate(offsetX,offsetY);front.scale(scale,scale);
+    for(const p of this.activeObjects){
+      if(p.kind==='tree'&&player.y<p.y&&player.y>p.y-140*p.scale&&Math.abs(player.x-p.x)<76*p.scale)this.drawTree(front,p);
+    }
   }
   interact(local){
     const o=this.origin(),global={x:local.x+o.x,y:local.y+o.y};
+    const pond=this.activeObjects.find(p=>p.kind==='pond'&&Math.hypot((global.x-p.x)/2,global.y-p.y)<55);
+    if(pond){
+      pond.rippleUntil=performance.now()+1000;pond.rippleX=global.x-pond.x;pond.rippleY=global.y-pond.y;
+      this.tour.propCue?.('ripple',local.x,local.y);return true;
+    }
     const hit=this.activeObjects.find(p=>p.kind==='bell'&&Math.hypot(global.x-p.x,global.y-(p.y-40))<62);
     if(!hit)return false;
     hit.ringUntil=performance.now()+1400;

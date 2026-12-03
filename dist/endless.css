@@ -64,4 +64,7 @@ dialog.welcome::backdrop {backdrop-filter:blur(1.5px);background:#1d342a12}
 
 .folk-actions {opacity:0;pointer-events:none}
 .folk-actions:focus-within {opacity:1;pointer-events:auto}
+#stage {cursor:none}
+#stage :is(.poi,.survey-target,.animated-prop,.field-ball) {cursor:none}
+#campMenu,#panel,#menuToggle,#activityBack,#emotes {cursor:auto}
 .endless-canopy {position:absolute;inset:0;z-index:2;pointer-events:none}
