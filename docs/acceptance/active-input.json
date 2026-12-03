@@ -1,0 +1,25 @@
+{
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+  "viewport": [
+    1440,
+    940
+  ],
+  "maxPointerError": 0.000013750394828093704,
+  "samples": 240,
+  "frameMs": {
+    "p50": 16.69999999999709,
+    "p95": 16.799999999999272,
+    "p99": 16.799999999999272,
+    "max": 33.30000000000291
+  },
+  "inputToRenderSubmissionMs": {
+    "p50": 9,
+    "p95": 11.399999976158142
+  },
+  "cpuMs": {
+    "p50": 2.699999988079071,
+    "p95": 3.300000011920929
+  },
+  "longFramesOver50ms": 0,
+  "errors": []
+}

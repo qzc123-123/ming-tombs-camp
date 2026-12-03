@@ -1,0 +1,234 @@
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #a3bf80;
+  color: #4e5039;
+  font-family: "Songti SC", "STSong", serif;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+}
+#garden {
+  position: fixed;
+  inset: 0;
+  touch-action: none;
+  user-select: none;
+  cursor:
+    url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="28" height="34" viewBox="0 0 28 34"%3E%3Cpath d="M3 2L25 17L15 19L20 29L15 32L10 21L4 28Z" fill="%23fffbea" stroke="%233f4836" stroke-width="1.7" stroke-linejoin="round"/%3E%3C/svg%3E')
+      3 2,
+    auto;
+}
+#garden canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#entry {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #345c2920;
+  backdrop-filter: blur(1px);
+}
+#entry[hidden] {
+  display: none;
+}
+#entry > div {
+  text-align: center;
+  color: #fff7d3;
+  text-shadow: 0 2px 8px #34513888;
+}
+#entry small {
+  letter-spacing: 0.6em;
+  font-size: 14px;
+  margin-left: 0.6em;
+}
+h1 {
+  font-weight: 500;
+  font-size: 78px;
+  letter-spacing: 0.15em;
+  margin: 12px 0 30px 12px;
+}
+#entry button {
+  border: 1px solid #f0e3b6;
+  border-radius: 4px;
+  background: #496f41eb;
+  color: #fff4cf;
+  letter-spacing: 0.35em;
+  padding: 10px 29px;
+  font-size: 17px;
+  box-shadow: 0 3px 0 #3c5b364d;
+}
+#entry button:disabled {
+  opacity: 0.4;
+  cursor: wait;
+}
+#book {
+  position: fixed;
+  left: 15px;
+  bottom: 16px;
+  width: 40px;
+  height: 34px;
+  background: none;
+  border: 0;
+  padding: 0;
+  opacity: 0.82;
+}
+#book svg {
+  width: 100%;
+  height: 100%;
+}
+#book:hover {
+  opacity: 1;
+  translate: 0 -1px;
+}
+dialog {
+  width: min(760px, 90vw);
+  max-height: 85vh;
+  overflow: auto;
+  border: 1px solid #adab8a;
+  border-radius: 9px;
+  padding: 30px 36px;
+  background: #f2ebd5;
+  color: #48503b;
+  box-shadow: 0 12px 90px #304a2d55;
+}
+dialog::backdrop {
+  background: #314b2f3d;
+  backdrop-filter: blur(2px);
+}
+dialog .close {
+  position: absolute;
+  right: 11px;
+  top: 10px;
+  background: none;
+  border: 0;
+  font: 25px/1.3 system-ui;
+  color: #786d50;
+}
+h2 {
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  margin: 8px 0 20px;
+}
+h3 {
+  font-size: 19px;
+  font-weight: 500;
+  margin: 25px 0 10px;
+}
+p {
+  font-size: 16px;
+  line-height: 1.9;
+}
+a {
+  color: #57764d;
+}
+.links,
+.grid,
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.links button,
+.grid button,
+.choices button,
+.small-button {
+  border: 1px solid #c3bea0;
+  border-radius: 5px;
+  background: #faf5e5;
+  color: #5c6449;
+  padding: 9px 15px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.grid button {
+  width: calc(50% - 4px);
+  text-align: left;
+}
+.grid small {
+  display: block;
+  color: #938669;
+}
+.choices button {
+  width: 100%;
+  text-align: left;
+}
+.choices .right {
+  background: #e3ebce;
+  border-color: #8aa478;
+}
+.source {
+  font-size: 14px;
+}
+#error {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  padding: 25px;
+  background: #f4edd6;
+  border: 1px solid #9a9877;
+  border-radius: 8px;
+  max-width: 600px;
+}
+body.locked #garden {
+  cursor: none;
+}
+body:has(dialog[open]) #garden {
+  cursor: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto;
+  }
+}
+#roomBack {
+  position: fixed;
+  right: 15px;
+  bottom: 15px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid #9b9675;
+  border-radius: 50%;
+  background: #eee2bdcc;
+  color: #6c7052;
+  font: 20px/1 system-ui;
+  opacity: 0.58;
+}
+#roomBack:hover {
+  opacity: 1;
+}
+#roomBack[hidden] {
+  display: none;
+}
+
+#ask {
+  display: flex;
+  gap: 10px;
+}
+#ask input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #c3bea0;
+  border-radius: 5px;
+  padding: 10px 12px;
+  background: #fff9e9;
+  color: #48503b;
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+}
+body.riding #garden {
+  cursor: none;
+}

@@ -1,0 +1,16 @@
+{
+  "first": {
+    "host": true,
+    "peers": 1,
+    "events": 0
+  },
+  "second": {
+    "host": false,
+    "peers": 1,
+    "events": 2
+  },
+  "errors": [],
+  "hostRecovery": true,
+  "sharedPlantRetained": true,
+  "expressions": "passed"
+}

@@ -1,6 +1,6 @@
 // GitHub Pages rooms use browser-to-browser data channels.
 class PageRoom {
-  constructor(room,local,show,receive,applyState){
+  constructor(room,local,show,receive,applyState,options={}){
     this.room=room;this.local=local;this.show=show;this.receive=receive;this.applyState=applyState;
     this.connections=new Map();this.players=new Map();this.seen=new Map();this.records=new Map();
     this.events=[];this.stopped=false;this.generation=0;this.retry=null;
@@ -8,7 +8,7 @@ class PageRoom {
     for(const c of location.host+'/'+room)hash=Math.imul(hash^c.charCodeAt(0),16777619);
     this.roomId='lingjianyou-'+(hash>>>0).toString(36);
     this.connect();
-    this.timer=setInterval(()=>this.pulse(),250);
+    this.timer=setInterval(()=>this.pulse(),Math.max(33,options.interval||250));
     window.addEventListener('pagehide',()=>this.close(),{once:true});
   }
   connect(){

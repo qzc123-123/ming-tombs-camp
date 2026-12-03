@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#8caf77" />
+    <title>陵间游 · 自在游园</title>
+    <link rel="icon" href="../art/mark.svg" />
+    <link rel="stylesheet" href="native.css" />
+  </head>
+  <body>
+    <main id="garden" aria-label="自由游园"></main>
+    <section id="entry">
+      <div>
+        <small>明十三陵</small>
+        <h1>陵间游</h1>
+        <button id="enter" disabled>入园</button>
+      </div>
+    </section>
+    <button id="book" aria-label="打开手札" hidden>
+      <svg viewBox="0 0 40 32">
+        <path
+          d="M3 5Q12 1 20 6Q28 1 37 5V28Q28 24 20 29Q12 24 3 28Z"
+          fill="#e7d8a4"
+          stroke="#665c41"
+          stroke-width="1.8"
+        />
+        <path
+          d="M20 6V29M7 10q6-2 9 0m-9 5q6-2 9 0m9-5q6-2 9 0m-9 5q6-2 9 0"
+          fill="none"
+          stroke="#a38d61"
+          stroke-width="1"
+        />
+      </svg>
+    </button>
+    <dialog id="journal">
+      <button class="close" aria-label="合上手札">×</button>
+      <div id="pages"></div>
+    </dialog>
+    <div id="error" role="status" hidden></div>
+    <script src="../vendor/motion/pixi.min.js"></script>
+    <script src="../vendor/motion/matter.min.js"></script>
+    <script src="../heritage.js"></script>
+    <script src="../soundscape.js"></script>
+    <script src="../vendor/peerjs.min.js"></script>
+    <script src="../page-room.js"></script>
+    <script src="art.js"></script>
+    <script src="art-extra.js"></script>
+    <script src="details.js"></script>
+    <script src="rooms.js"></script>
+    <script src="extras.js"></script>
+    <script src="mood.js"></script>
+    <script src="game.js"></script>
+  </body>
+</html>

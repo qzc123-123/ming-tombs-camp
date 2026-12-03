@@ -17,7 +17,8 @@ const noiseHits={
 const audioLimit=(n,min,max)=>Math.min(max,Math.max(min,n));
 
 class GameSoundscape{
-  constructor(){
+  constructor({riverBank}={}){
+    this.riverBank=riverBank||((y)=>typeof banksAt==='function'?banksAt(y).center:900);
     this.enabled=false;
     this.listener={x:650,y:790};
     this.room='';
@@ -31,7 +32,7 @@ class GameSoundscape{
     if(this.context)return;
     const Context=window.AudioContext||window.webkitAudioContext;
     if(!Context)return;
-    this.context=new Context();
+    this.context=new Context({latencyHint:'interactive'});
     const ctx=this.context;
     this.master=ctx.createGain();this.master.gain.value=0;
     const limiter=ctx.createDynamicsCompressor();
@@ -136,7 +137,7 @@ class GameSoundscape{
     let channel;
     if(state.scene==='sacred'){
       const y=audioLimit(this.listener.y,330,860);
-      channel={x:banksAt(y).center,y};
+      channel={x:this.riverBank(y),y};
     }else if(state.scene==='chang'){
       channel={x:audioLimit(this.listener.x,155,1184),y:637};
     }

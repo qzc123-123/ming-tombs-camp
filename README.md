@@ -1,50 +1,51 @@
 # 陵间游
 
-[在线试玩](https://qzc123-123.github.io/ming-tombs-camp/) · [源码](https://github.com/qzc123-123/ming-tombs-camp)
+[在线试玩](https://qzc123-123.github.io/ming-tombs-camp/) · [连续操作录屏](docs/recordings/native-play.webm) · [重构与实测](docs/流畅度重构.md)
 
-以一枚光标自由游园。神道、长陵和定陵位于同一张连续地图上，往外走会继续遇到林木、池塘、石景与风铎。玩法围绕鼠标、物件、声音和同游展开，开放顺序，不设解锁路线。
+明十三陵主题的 PC 光标游园。神道、长陵、定陵处在同一张连续地图上，地图向外继续生成林木、道路与溪流。不设任务栏或固定引导气泡，器物可以直接摆弄，室内可随时进出。
 
-移动鼠标漫游，也可用 WASD 或方向键。点击可操作物件，走近后按 E 也能操作。靠近窗边继续向外探索。左下角的小书打开手札，M 打开舆图，2 打招呼，L 锁定鼠标，Esc 离开室内或收起弹层。声音可在手札内关闭，设置与收藏保存在当前浏览器。
+这一版重写了输入、镜头、渲染、物理与动画。主画面由原创分层矢量部件绘制，不再加载上一版的生成图剪影。PixiJS 8.23.0 负责 GPU 场景图，Matter.js 0.20.0 以 120Hz 固定步长模拟；弹簧、关节、形变和部件状态由项目代码控制。图形支持双倍像素密度，钟、木、风、水与回声由 Web Audio 合成。
 
-## 可玩物件
+## 操作
 
-- 户外有蹴鞠、五口编钟、风铎、携壶与炉火、连续浇花、浮舟、水门、跃水、垂钓、座椅和日晒。
-- 室内有转盘、绳球、跷板、风扇、猫、点心、沙漏、蒸汽、听音盘、木窗与配料。可随时进入和离开。
-- 拓纹、观星、皮影、棋局、木作模型、鼓和图卷提供不同的直接操控方式。
-- 两侧六类石兽可从任意一对开始观察。手札收录十三座陵寝的史料出处、考察记录、17 枚图纹与随身装饰。
+移动鼠标直接操作光标。入园会尝试捕获鼠标，以相对位移自由漫游；浏览器拒绝捕获时使用系统光标，靠近边缘并移动鼠标可以带动镜头。WASD、方向键、滚轮和中键拖动画面也可漫游。Ctrl + 滚轮缩放，L 切换鼠标捕获，按住右键选择表情，2 键挥手，Esc 离开室内或合上手札。左下角的小书与 M 键可打开舆图、史料、收藏、装饰和声音设置。
 
-场景是原创的历史题材数字游园。布局、器物和娱乐活动经过演绎，文物画用于说明，史料页面保留馆方来源。
+按住可拖拽、拨动和抚摸；壶与水罐也能单击拿起，再次点击空地放下。持壶加热后可以向杯中倒茶，水罐可以持续浇花。松手时物件保留运动状态，球可以投掷，风扇和转盘有惯性。
 
-## 本机运行
+## 内容
 
-需要 Node.js 22.13 或更新版本，无需安装前端依赖。
+- 户外：五口编钟、风铎、风扇、猫、携壶与茶炉、杯盏、浇花、蹴鞠、绳球、跷板、转盘、寻纹、石兽、座椅、垂钓、泛舟、水门和跃水。
+- 14 个室内空间：驿舍、窑间、茶灶、木作、鼓乐、藏书阁、小楼、船舫、百戏、拓纹、观星、持灯石廊、影戏和棋局。
+- 十三陵史料条目及出处、17 枚图纹、收藏与随身装饰。守陵人使用本地史料检索，**没有接入在线大模型**。
+- GitHub Pages 版本通过 PeerJS 公共信令与 WebRTC 同游。远端游标采用时间缓冲插值，共享钟声、花圃、部分器物动作及球的释放状态；房主离开后尝试接管。未验证大规模并发，部分室内玩法仍为各人独立状态。
+
+游园布局、器物和娱乐活动经过创作性演绎。文物与历史条目保留馆方出处，场景不是实地测绘复原。未来 NFC 场馆入口尚未实现。
+
+## 运行与验证
+
+需要 Node.js 22.13+，无需安装前端依赖。
 
 ```sh
 node scripts/dev.mjs
 ```
 
-访问 `http://127.0.0.1:8188`。指定端口可用 `MING_PORT=8202 node scripts/dev.mjs`。直接打开 `dist/index.html` 也可单人离线游玩。
+访问 `http://127.0.0.1:8188`。也可设置 `MING_PORT=8202`。直接打开 `dist/index.html` 可单人离线游玩。
 
-GitHub Pages 使用 PeerJS 公共信令和 WebRTC 数据通道。房主浏览器保留当次房间状态，房主退出后其余玩家尝试接管。连接受双方网络对 WebRTC 的支持影响。本机 Node 服务另提供 SQLite 同游接口，局域网运行可设置 `MING_HOST=0.0.0.0`。
-
-## 画面与声音
-
-`dist/art/rebuild/` 包含 80 个 WebP 文件，包括独立建筑、石兽、植被、可动器物、室内底图、地面材质和实机舆图缩略图。原始生成图在 `assets/source/`，提示词在 [素材记录](docs/生成素材记录.json)。71 个独立小物件通过一张共享图集加载，减少首次入园的请求。浏览器以分块地形、独立物件排序和前景遮挡构成连续世界，画布支持双倍像素密度。钟、木、风、水与室内回声由 Web Audio 实时合成。
-
-浏览器连接依赖 PeerJS 1.5.5，MIT 许可证保存在 `dist/vendor/peerjs.LICENSE`。
-
-## 验证
-
-[实现与实测记录](docs/重制与验收.md) · [实机截图](docs/screenshots/)
-
-本机预览运行后，可用桌面 Chrome 执行以下验收。Chrome 路径可由 `MING_CHROME` 指定，站点地址可由 `MING_QA_ORIGIN` 指定。
+预览启动后运行实机检查：
 
 ```sh
-node scripts/qa/pc.cjs
-node scripts/qa/mechanics.cjs
-node scripts/qa/rooms.cjs
-node scripts/qa/vault.cjs
-node scripts/qa/peer.cjs
+MING_QA_ORIGIN=http://127.0.0.1:8188 MING_QA_PAGE=/index.html node scripts/qa/native.cjs
+MING_QA_ORIGIN=http://127.0.0.1:8188 MING_QA_PAGE=/index.html node scripts/qa/native-retina.cjs
+MING_QA_ORIGIN=http://127.0.0.1:8188 MING_QA_PAGE=/index.html node scripts/qa/native-peer.cjs
+MING_QA_ORIGIN=http://127.0.0.1:8188 MING_QA_PAGE=/index.html node scripts/qa/native-lock.cjs
 ```
 
-`main` 分支推送后，GitHub Actions 将 `dist/` 部署到 GitHub Pages。
+检查使用本机 Chrome 和真实 GPU；可用 `MING_CHROME` 指定浏览器。鼠标捕获在本机自动化会话中被 Chrome 拒绝，该路径会明确标为未验证，不能当作通过。持续鼠标输入、拖拽、房间切换、窗口缩放、双倍像素密度与双浏览器数据通道另有实际检查。
+
+`main` 推送后由 GitHub Actions 部署 `dist/`。上一版保留于 `dist/legacy.html`，旧验收脚本和旧生成图只作历史记录，不代表当前实现。
+
+## 来源与许可
+
+创意参照 [Neal Agarwal 的 Cursor Camp](https://neal.fun/cursor-camp/)。其动画作者对 Rive 绑定、状态机与实时输入的说明见[制作记录](https://contra.com/community/uCNmj33C-interactive-rive-animation-for-real-time-multiplayer)。本项目没有复用原作插画、Rive 文件或音乐，也不声称画面与全部体验已达到逐项 1:1。
+
+PixiJS、Matter.js、PeerJS 采用 MIT 许可证，许可文本在 `dist/vendor/` 下随库提供。本轮游戏的图形代码在 `dist/native/art*.js` 和 `details.js`，交互在 `game.js`、`rooms.js` 和 `extras.js`。
