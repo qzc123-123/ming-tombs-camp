@@ -1539,8 +1539,7 @@
       landings: 0,
       squash: { value: 0, velocity: 0 },
     });
-    const kick = () => {
-      const p = g.pointer.world;
+    const kick = (p = g.pointer.world) => {
       q.vx = clamp(
         q.vx * 0.35 + (ball.x - p.x) * 8 + g.pointer.vx * 0.12,
         -280,
@@ -1555,6 +1554,7 @@
       q.spin = clamp(q.vx * 0.035 + g.pointer.vx * 0.002, -12, 12);
       q.squash.velocity += 2.2;
       q.lastHit = g.clock;
+      q.lastInputHitAt = performance.now();
       g.note(411, ball.x, ball.y);
       g.award("folk:yard", "百戏游场");
       g.broadcast({
@@ -1572,7 +1572,27 @@
       });
     };
     ball.hit = (x, y) => Math.hypot(x, y + 15 + q.z) < 26;
-    ball.interact = kick;
+    ball.interact = () => {
+      if (performance.now() - (q.lastInputHitAt ?? -Infinity) > 90) kick();
+    };
+    ball.onPointerMove = (p, previous) => {
+      const dx = p.x - previous.x,
+        dy = p.y - previous.y,
+        center = { x: ball.x, y: ball.y - 15 - q.z },
+        t = clamp(
+          ((center.x - previous.x) * dx + (center.y - previous.y) * dy) /
+            (dx * dx + dy * dy || 1),
+          0,
+          1,
+        ),
+        contact = { x: previous.x + dx * t, y: previous.y + dy * t };
+      if (
+        Math.hypot(contact.x - center.x, contact.y - center.y) < 26 &&
+        Math.hypot(g.pointer.vx, g.pointer.vy) > 100 &&
+        performance.now() - (q.lastInputHitAt ?? -Infinity) > 160
+      )
+        kick(contact);
+    };
     ball.receive = (e) => {
       if (
         e.action !== "volley" ||
@@ -1590,6 +1610,7 @@
       q.spin = clamp(e.spin, -12, 12);
       q.rotation = e.rotation;
       q.squash.velocity += 2.2;
+      q.lastInputHitAt = performance.now();
       g.note(411, ball.x, ball.y);
     };
     ball.fixedUpdate = (dt) => {
@@ -1621,21 +1642,6 @@
           q.squash.velocity -= Math.min(5, impact * 0.012);
           g.cue("tap", ball.x, ball.y);
         }
-      }
-      const distance = Math.hypot(
-        g.pointer.world.x - ball.x,
-        g.pointer.world.y - ball.y + 15 + q.z,
-      );
-      if (distance > 34) q.cursorContact = false;
-      if (
-        distance < 26 &&
-        !q.cursorContact &&
-        g.clock - (q.lastHit ?? -1) > 0.16 &&
-        performance.now() - g.pointer.last < 70 &&
-        Math.hypot(g.pointer.vx, g.pointer.vy) > 100
-      ) {
-        q.cursorContact = true;
-        kick();
       }
     };
     ball.update = (dt) => {

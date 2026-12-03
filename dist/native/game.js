@@ -749,7 +749,7 @@
           }
           this.lastInputAt = e.timeStamp;
           this.metrics.inputSamples++;
-          this.handleMove();
+          this.handleMove(prev);
           if (this.ride)
             this.ride.input = clamp(
               (this.ride.input || 0) + e.movementX * 0.012,
@@ -1084,7 +1084,7 @@
       if (o.kind === "building" || o.kind === "pavilion")
         this.enterRoom(o.action, o);
     }
-    handleMove() {
+    handleMove(previous) {
       if (this.panning) {
         this.camera.x = this.panning.cx + this.pointer.x - this.panning.x;
         this.camera.y = this.panning.cy + this.pointer.y - this.panning.y;
@@ -1092,6 +1092,9 @@
       }
       const p = this.pointer.world,
         d = this.drag;
+      if (this.entered && !this.transition && !d && previous)
+        for (const o of this.interactives)
+          if (!o.hidden && !o.removed) o.onPointerMove?.(p, previous);
       if (
         d?.type === "carry" &&
         Math.hypot(p.x - d.start.x, p.y - d.start.y) > 5
