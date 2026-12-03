@@ -22,12 +22,14 @@ class PageRoom {
     peer.on('connection',connection=>this.attach(connection,generation));
     peer.on('error',error=>{
       if(generation!==this.generation||this.stopped)return;
+      this.lastError=error.type;
       if(error.type==='unavailable-id'){this.join(generation);return;}
       this.reconnect();
     });
     peer.on('disconnected',()=>{if(generation===this.generation)this.reconnect();});
   }
-  join(generation){
+  join(){
+    const generation=++this.generation;
     this.peer.destroy();
     const peer=new Peer({debug:0});this.peer=peer;
     peer.on('open',()=>{
@@ -35,7 +37,7 @@ class PageRoom {
       const connection=peer.connect(this.roomId,{reliable:true,serialization:'json'});
       this.server=connection;this.attach(connection,generation);
     });
-    peer.on('error',()=>{if(generation===this.generation)this.reconnect();});
+    peer.on('error',error=>{if(generation===this.generation){this.lastError=error.type;this.reconnect();}});
     peer.on('disconnected',()=>{if(generation===this.generation)this.reconnect();});
   }
   attach(connection,generation){
