@@ -81,13 +81,14 @@ const reportPath =
     });
     await until(
       a,
-      "innerWidth===1100&&innerHeight===750&&garden.camera.zoom<1&&Math.abs(garden.worldToScreen(600,380).x-550)<1",
+      "innerWidth===1100&&innerHeight===750&&garden.camera.zoom<1&&Math.abs(garden.worldToScreen(600,380).x-550)<1&&garden.app.canvas.width===2200&&garden.app.canvas.height===1500",
       "Resize keeps scene centered",
     );
     report.resizedViewport = await a.evaluate(
-      "({width:innerWidth,height:innerHeight,camera:{...garden.camera}})",
+      "({width:innerWidth,height:innerHeight,pixels:[garden.app.canvas.width,garden.app.canvas.height],resolution:garden.app.renderer.resolution,camera:{...garden.camera}})",
     );
     report.resize = "passed";
+    await a.shot("native-captured-resized");
     await close(a);
     console.log("[capture] Returned outside");
     if (capture) {

@@ -103,7 +103,11 @@
       this.room = "";
       this.entered = false;
       this.owner = "";
-      this.viewport = { w: innerWidth, h: innerHeight };
+      this.viewport = {
+        w: innerWidth,
+        h: innerHeight,
+        resolution: devicePixelRatio || 1,
+      };
       this.physics = Engine.create({
         gravity: { x: 0, y: 0, scale: 0.001 },
         enableSleeping: true,
@@ -145,8 +149,9 @@
     }
     async init() {
       await this.app.init({
-        resizeTo: window,
-        resolution: Math.min(2, devicePixelRatio || 1),
+        width: innerWidth,
+        height: innerHeight,
+        resolution: devicePixelRatio || 1,
         autoDensity: true,
         antialias: true,
         background: "#a3bf80",
@@ -872,27 +877,7 @@
         document.body.classList.toggle("locked", !!document.pointerLockElement);
         this.cursorNode.visible = !!document.pointerLockElement;
       });
-      window.addEventListener("resize", () => {
-        const dx = (innerWidth - this.viewport.w) / 2,
-          dy = (innerHeight - this.viewport.h) / 2;
-        for (const scene of [this, ...(this.worldStack || [])]) {
-          const c = scene.camera;
-          if (scene.room) {
-            c.zoom = Math.min(innerWidth / 1200, innerHeight / 760) * 0.98;
-            c.x = (innerWidth - 1200 * c.zoom) / 2;
-            c.y = (innerHeight - 760 * c.zoom) / 2;
-          } else {
-            c.x += dx;
-            c.y += dy;
-          }
-        }
-        this.viewport = { w: innerWidth, h: innerHeight };
-        if (!document.pointerLockElement)
-          this.pointer.world = this.screenToWorld(
-            this.pointer.x,
-            this.pointer.y,
-          );
-      });
+      window.addEventListener("resize", () => this.resizeViewport());
       document.addEventListener("visibilitychange", () => {
         this.previous = performance.now();
         this.accumulator = 0;
@@ -928,6 +913,39 @@
         },
         { passive: false },
       );
+    }
+    resizeViewport() {
+      const w = innerWidth,
+        h = innerHeight,
+        resolution = devicePixelRatio || 1,
+        logicalChange = w !== this.viewport.w || h !== this.viewport.h;
+      if (!logicalChange && resolution === this.viewport.resolution) return;
+      this.app.renderer.resize(w, h, resolution);
+      if (logicalChange) {
+        const dx = (w - this.viewport.w) / 2,
+          dy = (h - this.viewport.h) / 2;
+        for (const scene of [this, ...(this.worldStack || [])]) {
+          const c = scene.camera;
+          if (scene.room) {
+            c.zoom = Math.min(w / 1200, h / 760) * 0.98;
+            c.x = (w - 1200 * c.zoom) / 2;
+            c.y = (h - 760 * c.zoom) / 2;
+          } else {
+            c.x += dx;
+            c.y += dy;
+          }
+        }
+        if (document.pointerLockElement) {
+          const p = this.worldToScreen(
+            this.pointer.world.x,
+            this.pointer.world.y,
+          );
+          this.pointer.x = this.room ? clamp(p.x, 3, w - 4) : p.x;
+          this.pointer.y = this.room ? clamp(p.y, 3, h - 4) : p.y;
+        }
+        this.pointer.world = this.screenToWorld(this.pointer.x, this.pointer.y);
+      }
+      this.viewport = { w, h, resolution };
     }
     press(hit) {
       if (this.ride) {
@@ -1465,6 +1483,7 @@
         interval = now - this.previous,
         elapsed = Math.min(interval / 1000, 0.08);
       this.previous = now;
+      this.resizeViewport();
       this.metrics.frames++;
       if (interval > 25) this.metrics.longFrames++;
       this.frameTimes.push(interval);

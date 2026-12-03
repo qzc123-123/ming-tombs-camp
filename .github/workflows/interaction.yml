@@ -53,6 +53,7 @@ jobs:
           path: |
             /tmp/ming-native-capture-report.json
             /tmp/ming-native-captured.png
+            /tmp/ming-native-captured-resized.png
             /tmp/ming-native-capture-failure.png
             /tmp/ming-preview.log
           if-no-files-found: warn
