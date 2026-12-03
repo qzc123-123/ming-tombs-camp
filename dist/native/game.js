@@ -156,9 +156,16 @@
         antialias: true,
         background: "#a3bf80",
         autoStart: false,
+        eventFeatures: {
+          move: false,
+          globalMove: false,
+          click: false,
+          wheel: false,
+        },
         preference: "webgl",
         powerPreference: "high-performance",
       });
+      this.app.stage.eventMode = "none";
       $("garden").append(this.app.canvas);
       this.world = new Container({ isRenderGroup: true });
       this.ground = new Container();
@@ -613,7 +620,14 @@
       for (let cy = t; cy <= b; cy++)
         for (let cx = l; cx <= r; cx++) {
           const tile = this.tile(cx, cy);
-          tile.visible = true;
+          const left = cx * 768 * zoom + x,
+            top = cy * 768 * zoom + y,
+            size = 768 * zoom;
+          tile.visible =
+            left < innerWidth + 1 &&
+            left + size > -1 &&
+            top < innerHeight + 1 &&
+            top + size > -1;
           keys.add(cx + "," + cy);
         }
       for (const [key, c] of this.tiles)

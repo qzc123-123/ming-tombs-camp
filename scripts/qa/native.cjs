@@ -384,8 +384,11 @@ async function main() {
     );
     console.log(JSON.stringify(report, null, 2));
     assert.equal(a.errors.length, 0);
-    assert.ok(report.frameMs.p95 < 25, "active frame p95");
-    assert.ok(report.inputToRenderSubmissionMs.p95 < 25, "active input p95");
+    assert.ok(report.frameMs.p95 < 18, "active frame p95");
+    assert.ok(report.frameMs.p99 < 20, "active frame p99");
+    assert.ok(report.inputToRenderSubmissionMs.p95 < 16, "active input p95");
+    assert.ok(report.cpuMs.p95 < 8, "frame CPU budget");
+    assert.equal(report.longFramesOver50ms, 0, "long frames");
     await a.shot("native-final");
   } catch (e) {
     console.error("Browser errors:", a.errors);

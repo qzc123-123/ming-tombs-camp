@@ -28,7 +28,7 @@ const q = (a, p) =>
       await wait(9);
     }
     const r = await a.evaluate(
-      "({frames:garden.frameTimes,cpu:garden.metrics.cpu,input:garden.metrics.inputToFrame,tiles:garden.tiles.size,gpu:garden.gpu,pixels:[garden.app.canvas.width,garden.app.canvas.height]})",
+      "({frames:garden.frameTimes,cpu:garden.metrics.cpu,input:garden.metrics.inputToFrame,tiles:garden.tiles.size,visibleTiles:[...garden.tiles.values()].filter(t=>t.visible).length,gpu:garden.gpu,pixels:[garden.app.canvas.width,garden.app.canvas.height]})",
     );
     const report = {
       gpu: r.gpu,
@@ -44,6 +44,7 @@ const q = (a, p) =>
       cpuP95: q(r.cpu, 0.95),
       longFramesOver50ms: r.frames.filter((n) => n > 50).length,
       tiles: r.tiles,
+      visibleTiles: r.visibleTiles,
       errors: a.errors,
     };
     await a.evaluate('garden.travel("sacred")');
@@ -59,8 +60,14 @@ const q = (a, p) =>
     );
     console.log(report);
     assert.equal(a.errors.length, 0);
-    assert.ok(report.frameMs.p95 < 34);
-    assert.ok(report.inputToRenderSubmissionP95 < 30);
+    assert.ok(report.frameMs.p95 < 18, "4K active frame P95");
+    assert.ok(report.frameMs.p99 < 20, "4K active frame P99");
+    assert.ok(
+      report.inputToRenderSubmissionP95 < 16,
+      "4K input to submission P95",
+    );
+    assert.ok(report.cpuP95 < 8, "4K frame CPU budget");
+    assert.equal(report.longFramesOver50ms, 0, "4K long frames");
     assert.equal(r.pixels[0], 3840);
   } finally {
     a.close();

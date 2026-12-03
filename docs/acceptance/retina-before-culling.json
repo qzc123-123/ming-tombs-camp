@@ -1,0 +1,23 @@
+{
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+  "viewport": [
+    1920,
+    1080
+  ],
+  "canvasPixels": [
+    3840,
+    2160
+  ],
+  "frameMs": {
+    "p50": 16.699999999999818,
+    "p95": 16.700000000000728,
+    "p99": 16.800000000000182,
+    "max": 50.10000000000002
+  },
+  "inputToRenderSubmissionP95": 11.300000011920929,
+  "cpuP95": 5,
+  "longFramesOver50ms": 1,
+  "tiles": 24,
+  "errors": [],
+  "context": "Before viewport culling and unused Pixi input features were disabled. Retained failed observation; not the latest acceptance result."
+}
