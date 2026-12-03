@@ -1,0 +1,73 @@
+:root {
+  --ink:#3e463b;--forest:#394b3a;--paper:#f1ead6;--line:#c9bea1;
+  --gold:#ccb177;--rust:#9d684d;
+}
+#stage {background:#aeb598}
+.poi,.survey-target {pointer-events:none}
+#menuToggle {width:44px;height:40px;background:transparent;border:0;box-shadow:none;border-radius:0}
+#menuToggle img {object-fit:contain;filter:drop-shadow(0 3px 3px #3f392b66)}
+.quiet-entry {padding:34px 48px;color:#f7f1d9;text-shadow:0 2px 12px #243726b5}
+.quiet-entry h2 {font-weight:500;letter-spacing:.13em;font-size:80px}
+.quiet-entry .btn.primary {background:#344c38d9;border-color:#e9ddb7c0;border-radius:4px;font-weight:500}
+dialog {border:1px solid #b6a98a;border-radius:8px;background:#f1ead6;box-shadow:0 12px 70px #293d2c52}
+.panel-header {background:#f1ead6}
+.panel-kicker {color:#84765d;letter-spacing:.13em}
+#content {padding:10px 26px 28px}
+#content h2 {font:500 31px/1.4 'Songti SC','STSong',serif;letter-spacing:.075em;color:#344b3d}
+#content p {line-height:1.95;color:#696651}
+.card,.record {border-color:#c9bea1;background:#f5efdf;box-shadow:none}
+.btn,.answer {border-radius:5px}
+.camp-menu {border-color:#a99b7c;border-radius:7px;background:#f1ead6;box-shadow:0 5px 22px #34482d45}
+.camp-controls button {background:#f7f2e5;border-color:#d1c6ad;border-radius:4px;font-size:12px}
+#world .avatar .arrowhead {width:22px;height:29px}
+.trinket {width:15px;height:15px;border-width:2px;border-color:#8f7c4d;background:#d0b678;box-shadow:0 1px 2px #55483150}
+.trinket::before {width:4px;height:4px}
+.trinket::after {font-size:8px;top:-7px;right:-4px;color:#efdfb3}
+.landing {border-width:1px;border-color:#eadfb4;opacity:.55}
+.animated-prop {filter:drop-shadow(0 2px 2px #50483124)}
+.animated-prop img {object-fit:contain;display:block;pointer-events:none}
+.scene-stove {translate:-50% -68%;width:68px;height:72px}
+.native-embers {position:absolute;left:40%;bottom:21%;width:24%;height:23%;border-radius:50%;background:#e9a54d29;box-shadow:0 0 14px #e6a45235;animation:native-firelight 1.7s ease-in-out infinite alternate;pointer-events:none}
+@keyframes native-firelight {to {opacity:.3;scale:.83}}
+.carried-kettle {translate:-50% -60%}
+.scene-chime {width:30px;height:64px;translate:-50% -60%;transform-origin:50% 4%;filter:drop-shadow(1px 3px 2px #554b3024)}
+.chime-backing {display:none}
+.wind-bell {width:78px;height:121px;translate:-50% -100%}
+.wind-bell .wind-pendant {display:block}
+.scene-chime-frame {position:absolute;width:210px;height:144px;translate:-50% -100%;pointer-events:none}
+.scene-chime-frame svg {width:100%;height:100%;display:block}
+.stream-craft,.stream-peer-boat {width:84px;height:55px;rotate:calc(var(--stream-heading,0deg) + 58deg)}
+.stream-craft img,.stream-peer-boat img,.stream-launch img {display:block;width:100%;height:100%;object-fit:contain}
+.stream-launch {width:78px;height:54px}
+.shore-rod {width:65px;height:60px;scale:.9;translate:-50% -73%}
+.garden-can img,.garden-carried img {display:block;object-fit:contain}
+.garden-pot svg {filter:drop-shadow(0 1px 1px #57503922)}
+.seed-shoot path {stroke-width:1.5px}
+.walk-label,.walk-rail {display:none!important}
+.walk-object image {filter:drop-shadow(1px 2px 1px #493d2520)}
+.activity-picture .walk-stage {background:#aeb598}
+.walk-peer .walk-name {display:none}
+.activity-picture .toy-shell,.activity-picture .folk-room {padding:0;display:block}
+.activity-picture .toy-view,.activity-picture .folk-view {
+  position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;box-shadow:none;
+}
+.activity-picture .toy-view {aspect-ratio:auto}
+.activity-picture .folk-view canvas {width:100%;height:100%;aspect-ratio:auto;object-fit:contain}
+.field-ground {display:none}
+.field-ball {border:0;background:transparent}
+.field-ball img {display:block;object-fit:contain;transform:rotate(var(--spin,0deg));pointer-events:none}
+.folk-actions {position:absolute;left:50%;bottom:24px;translate:-50% 0}
+.crown-window {background:radial-gradient(ellipse,#e9dfc8,#cac2aa);border:1px solid #b2a58b;border-radius:6px}
+.crown-paint {background-image:url(art/rebuild/crown.webp);background-size:contain;background-position:center;box-shadow:none}
+.crown-lens {background-image:url(art/rebuild/crown.webp)}
+.crown-point {width:17px;height:17px;border-width:1px;color:transparent;background:#6e644688;box-shadow:none}
+.crown-point:hover {color:transparent}
+#activityBack {width:32px;height:32px;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;opacity:.52;background:#f3ecd9}
+#activityBack span,#activityBack kbd {display:none}
+#activityBack::before {content:'↩';font:18px/1 Georgia,serif}
+@media(prefers-reduced-motion:reduce){.native-embers {animation:none}}
+
+.lantern-take>span:not(.lamp-icon) {display:none}
+.toy-cursor {position:absolute;left:50%;top:67%;z-index:4;width:22px;height:29px;pointer-events:none;line-height:0}
+.toy-cursor svg {display:block;width:22px;height:29px}
+.folk-view canvas:focus,.toy-view:focus {outline:0}

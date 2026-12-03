@@ -35,8 +35,8 @@ const Lantern=(()=>{
     stage.setAttribute('aria-describedby','lanternInstruction');
     stage.innerHTML=`
       <div class="lantern-scene">
-        <img class="lantern-image lantern-base" src="art/lantern-vault.webp" alt="" draggable="false">
-        <img class="lantern-image lantern-reveal" src="art/lantern-vault.webp" alt="" draggable="false">
+        <img class="lantern-image lantern-base" src="art/rebuild/vault.webp" alt="" draggable="false">
+        <img class="lantern-image lantern-reveal" src="art/rebuild/vault.webp" alt="" draggable="false">
         <div class="lantern-warmth" aria-hidden="true"></div>
         <div class="lantern-guests" aria-hidden="true"></div>
         <button type="button" class="lantern-take" aria-label="提起手灯">

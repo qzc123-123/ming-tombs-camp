@@ -5,7 +5,7 @@ const sceneData = {
     points:[
       ['stone',650,704,'石像生','leaf','stone'],
       ['rubbing',1065,441,'碑亭拓纹','stamp','toy:rub'],
-      ['hall',1234,259,'前往长陵','door','scene:chang'],
+      ['hall',1234,259,'前往长陵','door','travel:chang'],
       ['tea',610,219,'提壶煮茶','cup','tea'],
       ['roast',587,121,'煮茶练习','cup','toy:roast',true],
       ['boat',1375,583,'石桥船舫','fish','walk:boat'],
@@ -22,7 +22,7 @@ const sceneData = {
       ['sun',waysideSpots.sun.x,waysideSpots.sun.y,'春日晒暖','sun','sun',true]
     ],
     coins:[[674,880],[759,631],[815,275],[482,251],[1183,653],[1408,801],[334,533]],
-    tasks:[['找齐神道两侧的四对石兽','stone','step:stone'],['在碑亭拓一张纹样','rubbing','toy:rub'],['跨过山门去长陵','hall','visit:chang']]
+    tasks:[['观察神道两侧的石兽','stone','step:stone'],['在碑亭拓一张纹样','rubbing','toy:rub'],['跨过山门去长陵','hall','visit:chang']]
   },
   chang: {
     name:'长陵工坊',place:'昌平 · 长陵',start:[755,658],
@@ -35,8 +35,8 @@ const sceneData = {
       ['shadow',1304,859,'灯下影戏','door','toy:theater'],
       ['show',1125,793,'点亮灯台','guide','screen',true],
       ['plants',1311,529,'柏下花圃','leaf','garden'],
-      ['ding',1411,345,'定陵展厅','door','scene:ding'],
-      ['sacred',185,198,'返回神道','map','scene:sacred'],
+      ['ding',1411,345,'定陵展厅','door','travel:ding'],
+      ['sacred',185,198,'返回神道','map','travel:sacred'],
       ['play',160,748,'百戏场','sun','folk:yard',true],
       ['kiln',221,382,'营造窑间','item','folk:kiln',true],
       ['pot',1369,409,'茶灶配方','cup','folk:pot',true],
@@ -53,7 +53,7 @@ const sceneData = {
       ['crown',218,486,'万历金冠','stamp','crown'],
       ['library',356,788,'藏书阁','guide','walk:library'],
       ['stars',1208,705,'镜中观星','sun','toy:star'],
-      ['exit',770,511,'返回长陵','door','scene:chang'],
+      ['exit',770,511,'返回长陵','door','travel:chang'],
       ['telescope',1312,409,'望山小楼','door','folk:tower',true],
       ['vault',795,344,'石门暗廊','door','walk:vault'],
       ['choice',1052,444,'十三陵志','guide','journal',true]
@@ -134,6 +134,7 @@ class TourWorld {
     const scene = sceneData[id];
     if (!scene) return;
     this.scene = id;
+    this.pendingInteraction=null;
     this.visited?.(id);
     this.position = {x:scene.start[0],y:scene.start[1]};
     this.target = {...this.position};
@@ -161,6 +162,7 @@ class TourWorld {
     const dx=old.x-next.x,dy=old.y-next.y;
     this.position.x+=dx;this.position.y+=dy;
     this.target.x+=dx;this.target.y+=dy;
+    if(this.pendingInteraction){this.pendingInteraction.x+=dx;this.pendingInteraction.y+=dy;}
     this.camera.x-=dx*this.camera.scale;this.camera.y-=dy*this.camera.scale;
     this.scene=id;this.kickReady=false;
     this.render();this.visited?.(id);
@@ -186,7 +188,7 @@ class TourWorld {
   }
   render() {
     const s=sceneData[this.scene];
-    terrain.src='art/'+this.scene+'.webp';
+    terrain.removeAttribute('src');
     terrain.alt=s.description;
     this.renderForeground();
     byId('sceneName').textContent=s.name;
@@ -241,14 +243,6 @@ class TourWorld {
   }
   renderForeground() {
     world.querySelectorAll('.scenery-cover').forEach(layer=>layer.remove());
-    for(const [depth,outline] of foreground[this.scene]){
-      const layer=document.createElement('img');
-      layer.className='scenery-cover';layer.src=terrain.src;
-      layer.alt='';layer.setAttribute('aria-hidden','true');layer.draggable=false;
-      layer.style.zIndex=Math.round(depth*WORLD_H/533)+5;
-      layer.style.clipPath='polygon('+outline.map(([x,y])=>x/8+'% '+y/5.33+'%').join(',')+')';
-      world.append(layer);
-    }
   }
   createSetPieces() {
     if(this.scene==='chang'){
@@ -260,7 +254,7 @@ class TourWorld {
       const el=document.createElement('button');
       el.type='button';el.className='field-ball';
       el.setAttribute('aria-label','拾起蹴鞠，准备踢球');
-      el.innerHTML='<svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="#b96c43" stroke="#593e2c" stroke-width="2.5"/><path d="M5 23Q14 26 20 15q5-7 12-3M8 7q11 1 13 12 2 8 10 8m-12-8-3-5m9 1 3 3m-15 4 2 4" fill="none" stroke="#754d31" stroke-width="1.8" stroke-linecap="round"/><path d="M9 12q2-6 9-5" fill="none" stroke="#e8a367" stroke-width="2.8" stroke-linecap="round"/></svg>';
+      el.innerHTML='<img src="art/rebuild/leatherball.webp" width="34" height="34" alt="">';
       const ball={el,x:field.startX,y:field.startY,vx:0,vy:0,angle:0,at:0,reset:0,local:false};
       pointPosition(el,ball.x,ball.y);
       el.addEventListener('click',()=>this.perform?.('field'));
@@ -290,13 +284,14 @@ class TourWorld {
   aimBall() {
     const ball=this.setPieces.ball;
     if(!ball)return;
+    if(!near(this.position,{x:ball.x,y:ball.y+22},45)){
+      this.activate('field',ball.x,ball.y+9);return;
+    }
     this.kickReady=true;
     ball.el.classList.add('aiming');
     this.setPieces.goal.classList.add('active');
     this.pointer=null;
-    this.position={x:ball.x,y:ball.y+22};
     this.target={...this.position};
-    this.anchorToPlayer();
   }
   kickBall({x,y}) {
     const ball=this.setPieces.ball;
@@ -373,20 +368,29 @@ class TourWorld {
     if(seated&&(action==='sit:'+seated||(action==='sun'&&seated==='sun'))){this.wayside.stand();return;}
     this.wayside.stand();
     this.pointer=null;
-    this.position={x,y:y+13};
-    this.target={...this.position};
-    this.pulse(x,y);
-    this.perform?.(action);
+    this.target={x,y:y+13};
+    this.pendingInteraction={action,x,y:y+13};
+    if(near(this.position,this.target,30))this.completeInteraction();
+  }
+  completeInteraction(){
+    const pending=this.pendingInteraction;
+    if(!pending)return;
+    this.pendingInteraction=null;
+    this.pulse(pending.x,pending.y);
+    this.perform?.(pending.action);
+  }
+  walkTo(id){
+    const destination=sceneData[id],origin=atlasOrigins[this.scene],other=atlasOrigins[id];
+    if(!destination)return;
+    this.pointer=null;
+    this.target={x:other.x-origin.x+destination.start[0],y:other.y-origin.y+destination.start[1]};
+    this.pendingInteraction={...this.target,action:'arrive'};
   }
   focusPoint(id) {
     const point=this.points.find(p=>p.id===id);
     if (!point)return;
     this.wayside.stand();
-    this.position={x:point.x,y:point.y+20};
-    this.target={...this.position};
-    this.anchorToPlayer();
-    this.pulse(point.x,point.y);
-    this.perform?.(point.action);
+    this.activate(point.action,point.x,point.y);
   }
   toWorld(event) {
     const box=stage.getBoundingClientRect();
@@ -437,6 +441,8 @@ class TourWorld {
       this.pointer=hit.closest('#campMenu, #emotes, #surveyCard, #trailCard, .camp-toggle')?null:{x:clientX,y:clientY,clientX,clientY};
       if(this.pointer){
         const target=this.toWorld(this.pointer);
+        this.landscape.hover(target);
+        if(this.pendingInteraction&&Math.hypot(event.movementX,event.movementY)>4)this.pendingInteraction=null;
         if(this.wayside.holds(target))return;
         this.wayside.stand();this.target=target;
       }
@@ -485,6 +491,7 @@ class TourWorld {
       if(!this.ready||this.paused?.()||event.target.matches('input,textarea')||event.metaKey||event.ctrlKey)return;
       const key=event.key.toLowerCase();
       if(['w','a','s','d','arrowleft','arrowright','arrowup','arrowdown'].includes(key)){
+        this.pendingInteraction=null;
         this.wayside.stand();
         this.pointer=null;this.keys.add(key);event.preventDefault();
       }
@@ -592,7 +599,7 @@ class TourWorld {
       if(py<95||py>h-100)c.y-=vy*360*c.scale*dt;
       this.constrain();
     }else{
-      if(this.pointer){
+      if(this.pointer&&!this.pendingInteraction){
         const x=this.pointer.x,y=this.pointer.y-stage.getBoundingClientRect().top;
         const edge=58;
         const pan=(p,max)=>p<edge?(edge-p)/edge:p>max-edge?-(p-max+edge)/edge:0;
@@ -601,8 +608,14 @@ class TourWorld {
         this.target=this.toWorld(this.pointer);
       }
       const dx=this.target.x-pos.x,dy=this.target.y-pos.y;
-      const speed=Math.min(1,dt*1600/(Math.hypot(dx,dy)||1));
+      const rate=this.pendingInteraction?.action==='arrive'?520:1450;
+      const speed=Math.min(1,dt*rate/(Math.hypot(dx,dy)||1));
       pos.x+=dx*speed;pos.y+=dy*speed;
+      if(this.pendingInteraction){
+        c.x=lerp(c.x,w*.5-pos.x*c.scale,Math.min(1,dt*5));
+        c.y=lerp(c.y,h*.63-pos.y*c.scale,Math.min(1,dt*5));
+        if(near(pos,this.target,22))this.completeInteraction();
+      }
     }
     this.points.forEach(p=>p.el.classList.toggle('near',near(pos,p,145)));
     this.items.forEach(item=>{if(!item.el.hidden&&near(pos,item,16))this.take(item);});

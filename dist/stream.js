@@ -12,11 +12,7 @@ const streamGates=[
 ];
 const landingBank={x:1454,y:862};
 const streamFrom=331, streamTo=846;
-const streamArt='<svg aria-hidden="true" viewBox="0 0 72 92"><ellipse cx="36" cy="52" rx="16" ry="36" fill="#255b5355"/>'+
-  '<path d="M36 6q16 11 17 38 3 24-17 43Q17 71 18 44q1-28 18-38Z" fill="#9f573c" stroke="#594330" stroke-width="3"/>'+
-  '<path d="M36 10q12 13 12 35 1 25-12 36-13-14-13-36 0-22 13-35Z" fill="#e7ad62" stroke="#bd7644" stroke-width="2.2"/>'+
-  '<path d="M26 36q10 5 20 0m-21 17q10 5 21 0M30 65q6 4 12 0" fill="none" stroke="#985f39" stroke-width="3" stroke-linecap="round"/>'+
-  '<path d="m43 44 19 6m-2-4 8 4q3 2 0 4l-9-1Z" fill="#a1693e" stroke="#604a32" stroke-width="2" stroke-linecap="round"/></svg>';
+const streamArt='<img src="art/rebuild/skiff.webp" alt="">';
 
 function banksAt(y){
   for(let i=1;i<streamBanks.length;i++){
@@ -239,7 +235,7 @@ class ShoreFishing{
     this.rod=document.createElement('button');
     this.rod.type='button';this.rod.className='animated-prop shore-rod';
     this.rod.setAttribute('aria-label','岸边钓竿');this.rod.title='岸边钓竿';
-    this.rod.innerHTML='<svg viewBox="0 0 54 57" width="48" height="51" aria-hidden="true"><ellipse cx="22" cy="48" rx="20" ry="5" fill="#40542d40"/><path d="M7 44q15-10 16-20 1-10 18-21" fill="none" stroke="#5b4930" stroke-width="5" stroke-linecap="round"/><path d="M7 43q16-11 16-19 1-9 17-20" fill="none" stroke="#d4a55e" stroke-width="2.1" stroke-linecap="round"/><path d="M4 42 8 47l12-9" fill="#9d6943" stroke="#665033" stroke-width="2"/><path d="M40 5q8 12 6 24" fill="none" stroke="#756747" stroke-width="1.8"/><circle cx="46" cy="29" r="3" fill="#c96550" stroke="#774936" stroke-width="1.5"/></svg>';
+    this.rod.innerHTML='<img src="art/rebuild/rod.webp" width="65" height="60" alt="">';
     pointPosition(this.rod,shoreRod.x,shoreRod.y);
     this.rod.addEventListener('click',()=>this.action());
     objects.append(this.rod);

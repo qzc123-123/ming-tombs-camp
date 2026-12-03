@@ -47,7 +47,7 @@ class ActivityStage {
     }
   }
   focus(entry){
-    (entry.node.querySelector('.walk-stage,.lantern-stage')||this.back).focus({preventScroll:true});
+    (entry.node.querySelector('.walk-stage,.lantern-stage,.folk-view canvas,.toy-view')||this.back).focus({preventScroll:true});
   }
   pop({restoreFocus=true}={}){
     const entry=this.stack.pop();

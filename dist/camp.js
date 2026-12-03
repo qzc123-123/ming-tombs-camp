@@ -22,7 +22,7 @@ const profile={
   coins:new Set(stored.coins||[]), owned:new Set(stored.owned||[]),
   done:new Set(stored.done||[]), badges:new Set(stored.badges||[]),
   worn:Object.hasOwn(hats,stored.worn)?stored.worn:'',
-  sound:stored.sound===true,
+  sound:stored.sound!==false,
   trailBest:Number.isSafeInteger(stored.trailBest)&&stored.trailBest>0?stored.trailBest:0
 };
 const persist=()=>{try{localStorage.setItem(bagKey,JSON.stringify({
@@ -127,11 +127,14 @@ function enter() {
   tour.ready=true;soundscape.enable(profile.sound);unlock('visit:sacred');
   tour.setScene('sacred');openCmd='';dialog.close();
   startSync();
-  new Image().src='art/chang.webp';
-  new Image().src='art/ding.webp';
 }
 function welcome() {
   open('welcome','<div class="quiet-entry"><span>明十三陵</span><h2>陵间游</h2>'+btn('enter','入园','btn primary')+'</div>',{welcome:true});
+  const enterButton=content.querySelector('[data-cmd="enter"]');
+  enterButton.disabled=true;
+  GardenArt.ready.then(()=>{tour.landscape.tiles.clear();enterButton.disabled=false;}).catch(()=>{
+    enterButton.disabled=false;enterButton.textContent='重新载入';enterButton.onclick=()=>location.reload();
+  });
 }
 function visit(id) {
   if(!sceneData[id])return;
@@ -143,7 +146,7 @@ function visit(id) {
 }
 function mapPanel() {
   const cards=Object.entries(sceneData).map(([id,s])=>
-    btn('scene:'+id,'<img src="art/'+id+'.webp" alt=""><b>'+s.name+'</b><span>'+s.description+'</span>','card scene-card'+(tour.scene===id?' done':''))).join('');
+    btn('scene:'+id,'<img src="art/rebuild/'+id+'-view.webp" alt=""><b>'+s.name+'</b><span>'+s.description+'</span>','card scene-card'+(tour.scene===id?' done':''))).join('');
   open('map','<h2>游览舆图</h2><p>选一处抵达，也可以沿场内路标走到下一站。</p><div class="grids">'+cards+'</div>'+
     '<h3>游历记录</h3><p>'+Object.values(sceneData).map(s=>s.name+' '+s.tasks.filter(task=>profile.done.has(task[2])).length+' / '+s.tasks.length).join(' · ')+'</p><h3>同游</h3><p>房间 '+safeText(room)+'。打开同一条链接，游标、表情和部分道具会同步。</p><div class="roomline">'+
     btn('share','复制邀请链接')+btn('private','创建同游房间')+'</div><p id="shareState" role="status"></p>',{wide:true});
@@ -228,12 +231,12 @@ function reply(question) {
 }
 function historic(type) {
   const facts={
-    stone:['神道上的石像生','两侧相对','游戏里画了石狮、石马、石骆驼和石象。实地长陵神道有六种石兽，另有獬豸与麒麟。每种石兽有两对，一对站立，另一对坐或卧。二十四尊石兽之后，另有十二尊石人。','https://www.dpm.org.cn/court/system/236400.html'],
+    stone:['神道上的石像生','两侧相对','数字场景展示了石狮、石马、石骆驼、石象、石麒麟与石獬豸。每种石兽有两对，一对站立，另一对坐或卧。二十四尊石兽之后，另有十二尊石人。','https://www.dpm.org.cn/court/system/236400.html'],
     landmark:['石牌坊','神道的入口标志','明十三陵石牌坊为六柱五间的石构建筑。游戏中将几处建筑和石像生放在同一张地图里，便于边走边看。','https://www.dpm.org.cn/court/system/236400.html']
   }[type];
   open('story','<div class="overline">'+facts[1]+'</div><h2>'+facts[0]+'</h2><p>'+facts[2]+'</p>'+
     actions(btn('close','继续游览','btn primary'),
-    type==='stone'&&profile.done.has('step:stone')?btn('stoneReplay','再找四对石兽'):'',
+    type==='stone'&&profile.done.has('step:stone')?btn('stoneReplay','再看石像生'):'',
     '<a href="'+facts[3]+'" class="source" target="_blank" rel="noopener">查看史料</a>'));
 }
 function play(kind,id) {
@@ -286,6 +289,17 @@ function perform(command) {
   if(!tour.ready)return;
   const [name,id,value]=command.split(':');
   if(name==='scene'){visit(id);return;}
+  if(name==='travel'){tour.walkTo(id);return;}
+  if(name==='arrive')return;
+  if(name==='observe'){
+    const target=tour.survey?.targets.find(t=>t.pair.id===id&&t.side===Number(value));
+    if(target)tour.survey.select(target);
+    return;
+  }
+  if(name==='wildSit'){
+    tour.wayside.sitAt({...tour.position});
+    return;
+  }
   if(name==='toy'||name==='folk'||name==='walk'){play(name,id);return;}
   if(name==='study'){study(id);return;}
   if(name==='crown'){showCrown();return;}
@@ -435,7 +449,7 @@ function receiveEvent(event) {
   if(seenEvents.has(key))return;
   seenEvents.set(key,Date.now());
   const space=currentSpace();
-  if(event.kind==='emote'&&event.scene===tour.scene&&(event.fx||'')===space&&expressions.includes(event.text)){
+  if(event.kind==='emote'&&(!space||event.scene===tour.scene)&&(event.fx||'')===space&&expressions.includes(event.text)){
     if(activities.current?.spatial)activities.current.spatial.emote(event.text,event.sender);
     else if(!space){
       const who=tour.remote.get(event.sender);

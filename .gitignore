@@ -1,3 +1,4 @@
 .DS_Store
 dist/server/
 dist/.openai/
+__pycache__/

@@ -150,6 +150,11 @@ class Wayside {
     this.tour.propMessage?.(id==='sun'?'晒一会儿，游标会慢慢暖起来。':'按 E 或移开游标起身');
     this.tour.propCue?.('tap',spot.x,spot.y);
   }
+  sitAt(spot){
+    this.stand();this.tour.pointer=null;this.tour.props?.cancel();
+    this.rest={id:'wild',from:{...this.tour.position},to:spot,time:0,seen:true};
+    this.setPose(this.tour.local,'wild',this.warmLevel);
+  }
   stand(){
     if(!this.rest)return false;
     if(this.rest.id==='sun'&&this.rest.seen)this.warmUntil=performance.now()+24000;
@@ -187,7 +192,7 @@ class Wayside {
     this.setPose(this.tour.local,this.rest?.id,level);
   }
   setPose(el,id,level){
-    el.classList.toggle('wayside-seated',id==='tea'||id==='stage');
+    el.classList.toggle('wayside-seated',id==='tea'||id==='stage'||id==='wild');
     el.classList.toggle('wayside-basking',id==='sun');
     if(level>0){
       const t=clamp(level/100,0,1);

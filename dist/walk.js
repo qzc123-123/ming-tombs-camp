@@ -49,7 +49,7 @@
   };
 
   const ink = '#544634';
-  const P = (u, v, h=0) => [325 + .95*(u-v), 132 + .367*(u+v)-.85*h];
+  const P = (u, v, h=0) => [275 + .96*u-.87*v, 190 + .24*u+.27*v-.85*h];
   const points = ps => ps.map(p => p.join(',')).join(' ');
   const poly = (ps, fill, stroke=ink, w=1.7) => '<polygon points="'+points(ps)+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'"/>';
   const path = (d, fill='none', stroke=ink, w=1.7) => '<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'"/>';
@@ -64,88 +64,15 @@
     return poly([q(0,d,0),q(w,d,0),q(w,d,h),q(0,d,h)],c2)+poly([q(w,0,0),q(w,d,0),q(w,d,h),q(w,0,h)],c3)+poly([q(0,0,h),q(w,0,h),q(w,d,h),q(0,d,h)],c1);
   };
 
-  function backdrop(id, room) {
-    const boat=id==='boat';
-    const cloud=(x,y,k)=>at(x,y,path('M-39 4q1-6 13-5q2-11 13-8q12-17 25-3q13-5 17 6q13 0 15 7Z','#fcf3d4','none'),k);
-    let art=box(-3,-3,656,368,0,room.sky,'none')+ell(576,43,20,20,'#fff3ca')+cloud(63,46,.9)+cloud(490,20,.6)+cloud(161,25,.5);
-    art+=path('M0 113l44-35 17 5 51-39 43 40 25-12 40 27 38-46 15 8 29-29 48 45 16-7 37 21 43-42 29 25 45-18 53 38 36-29 37 26 23-14v90H0Z','#98b8a0','none');
-    art+=path('M0 140q77-47 149-30t113 5q54-44 140-17t132 6q67-25 116-12v68H0Z','#749b80','none');
-    art+=path('M0 145q64-32 127-12t139-4q67-28 134 1t118-6q70-24 132-1v239H0Z',boat?'#72b6b0':'#95b47d','none');
-    if(boat) {
-      art+=many(46,i=>at(8+i*67%641,141+i*37%210,path('M-10 2q8-3 17 0m4 1 4-1','none',i%3?'#a5d6c5':'#568f93',1.7)));
-    } else {
-      art+=many(80,i=>{const x=i*109%650,y=158+i*53%208;return at(x,y,path('M-3 0l-1-4 3 3 2-6 1 6 4-3','none',i%4?'#7b9c69':'#c6c88c',1.4),.8+i%3*.1);});
-    }
-    const pine=(x,y,s)=>at(x,y,path('M-5 1l3-43h3l4 43Z','#896c48')+path('M0-73l16 22-6-1 14 19-9-1 15 14q-29 11-58 0l15-16-8 2 14-18-7 2Z','#4f8165','#456d52')+path('M0-58q6 10 11 11m-20 11q8-2 12-10m0 17q12 7 21 5','none','#739d75',2),s);
-    if(!boat) art+=pine(24,200,.93)+pine(56,171,.76)+pine(616,165,.78)+pine(635,185,.91);
-    return art;
+  function scene(id,room) {
+    const source=id==='boat'?'boat-room':'studio';
+    return '<image href="art/rebuild/'+source+'.webp" x="0" y="0" width="650" height="360" preserveAspectRatio="none"/>';
   }
-
-  function scene(id, r) {
-    const boat=id==='boat', lib=id==='library', side=280;
-    const wpt=(axis,t,z)=>axis?P(t,0,z):P(0,t,z);
-    const wall=(axis,start,end,lo,hi,color,edge=ink)=>poly([wpt(axis,start,lo),wpt(axis,end,lo),wpt(axis,end,hi),wpt(axis,start,hi)],color,edge);
-    const beam=(axis,t,z,length,color,width)=>line([wpt(axis,t,z),wpt(axis,t+length,z)],color,width);
-    const window=(axis,a,b,base,top)=>{
-      let art=wall(axis,a,b,base,top,'#abccbd');
-      const loc=(t,h)=>wpt(axis,a+(b-a)*t,base+(top-base)*h);
-      art+=poly([loc(0,0),loc(0,.31),loc(.18,.56),loc(.32,.38),loc(.52,.76),loc(.7,.44),loc(.88,.56),loc(1,.48),loc(1,0)],'#80a88b','none');
-      art+=poly([loc(0,0),loc(0,.17),loc(.22,.28),loc(.34,.2),loc(.63,.37),loc(1,.17),loc(1,0)],'#67947d','none');
-      art+=many(5,i=>line([loc(i/4,0),loc(i/4,1)],r.beam,3))+many(2,i=>line([loc(0,.15+i*.68),loc(1,.15+i*.68)],r.beam,2));
-      return art+beam(axis,a,base,b-a,'#704c37',5)+beam(axis,a,top,b-a,'#78513e',5);
-    };
-    let art=backdrop(id,r)+ell(327,245,252,87,boat?'#589b98':'#79986b');
-    if(boat) {
-      art+=poly([P(-28,-12,-2),P(267,-14,-4),P(300,18,-7),P(306,269,-5),P(287,308,-5),P(23,300,-4),P(-17,265,-6)],'#845942');
-    }
-    art+=plank(0,0,-10,side,side,10,r.floor,'#9a704b','#795e46');
-    art+=many(14,i=>line([P(i*20,0),P(i*20,side)],r.grain,1.25))+many(14,i=>{
-      const u=i*20; const v=30+(i*61)%219;
-      return line([P(u,v),P(u+20,v)],r.grain,1.1)+line([P(u+5,v-9),P(u+7,v-20),P(u+5,v-25)],r.grain,.85);
-    });
-    for(const axis of [0,1]){
-      if(!boat) art+=wall(axis,0,side,0,118,axis?r.wall:'#ceb38b');
-      else art+=wall(axis,0,side,0,38,'#ae8054');
-      art+=beam(axis,0,5,side,'#79513a',7);
-      if(!boat){
-        art+=beam(axis,0,32,side,r.beam,4);
-        art+=window(axis,24,lib&&axis?115:150,45,95);
-        if(lib&&axis){
-          art+=wall(axis,133,259,22,100,'#886140');
-          for(let row=0;row<3;row++){
-            for(let i=0;i<11;i++){
-              const t=137+i*10.7;
-              art+=wall(axis,t,t+7.5,25+row*22,42+row*22-i%3*2,['#b6bd98','#d6ba7a','#aa6650','#8a9a91'][i%4]);
-            }
-            art+=beam(axis,133,24+row*22,127,'#6e503a',4);
-          }
-        }else{
-          const a=173;
-          art+=wall(axis,a,247,38,100,'#d1ae78','#876444')+wall(axis,a+4,243,42,95,'#eddbb4','#b89d72');
-          const t=(x,z)=>wpt(axis,a+x,42+z);
-          art+=poly([t(7,4),t(7,15),t(20,27),t(27,19),t(37,36),t(53,21),t(61,26),t(61,8)],axis?'#81a18a':'#9ca88b','none');
-          art+=line([t(12,8),t(32,12),t(46,9)],'#8f9e7e');
-          art+=wall(axis,a+53,a+58,46,52,'#ad6251','none');
-        }
-      }
-      for(const t of [0,156,side]) {
-        art+=line([wpt(axis,t,1),wpt(axis,t,boat?45:117)],'#654836',8)+line([wpt(axis,t,1),wpt(axis,t,boat?46:118)],r.beam,5);
-      }
-      art+=beam(axis,0,boat?40:113,side,'#674737',9)+beam(axis,0,boat?42:116,side,'#ac7852',4);
-    }
-    if(!boat) {
-      art+=poly([P(-11,-10,125),P(-11,289,125),P(3,285,112),P(3,0,112)],'#5b7367')+poly([P(-11,-10,125),P(287,-10,125),P(286,4,112),P(2,4,112)],'#738775');
-      art+=many(18,i=>line([P(-11,6+i*16,125),P(3,6+i*16,112)],'#8b9e83',1.5)+line([P(6+i*16,-10,125),P(6+i*16,4,112)],'#536f63',1.3));
-    }else{
-      // Coiled mooring rope and a short landing plank.
-      art+=plank(256,249,-3,43,18,4,'#c69d69','#8b694b','#886140')+at(...P(235,249),ell(0,0,13,4,'none','#845c3e',2)+ell(1,-1,9,2.6,'none','#dec28a',2));
-    }
-    // Woven mat laid flat on the floor.
-    if(!boat){
-      art+=patch(86,72,.1,106,127,id==='drum'?'#a85c49':'#b59562')+patch(90,76,.2,98,119,id==='drum'?'#d6a56c':'#d0b87c')+patch(94,80,.3,90,111,id==='drum'?'#b06850':'#c4aa70');
-      for(const v of [86,182]) art+=many(11,i=>line([P(100+i*7,v),P(104+i*7,v+4),P(108+i*7,v)],'#f0d5a0',1.4));
-    }
-    return art;
+  function sprite(name,width) {
+    const size=gardenSpriteSizes[name];
+    if(!size)return '';
+    const h=width*size[1]/size[0];
+    return '<image href="art/rebuild/'+name+'.webp" x="'+(-width/2)+'" y="'+(-h)+'" width="'+width+'" height="'+h+'"/>';
   }
 
   const table = () => path('M-32-15v20l4 2 1-20m45-3 1 17 4-1 1-19m7-7 1 17 4-2 1-20','#96603b')+
@@ -154,47 +81,24 @@
     path('M-19-26q-6 0-5 4l16 6q-2-4 3-5Z',color)+
     path('M2-22l9 2m-13 0 7 2','none','#a3835e',1)+
     (mark?box(4,-20,4,2.4,.4,'#aa5844','none'):'');
-  function itemArt(type, used) {
-    const glow=used?'#e4c267':'#d2ab74';
-    if(type==='stone') return path('M-28-10l23-9 30 8-22 10Z','#b6b6a2')+path('M-28-10L3-1v7l-30-8Z','#959784')+path('M3-1l22-10v7L3 6Z','#7e8476')+
-      ell(-2,-11,9,3.4,'#686f60','#848779')+(used?path('M-8-11l2-5 11 2-1 6Z','#bca37a'):'' );
-    if(type==='timber') return [0,1,2].map((j)=>at(-14+j*12,1-j%2*6,path('M-18 1l34-23 10 4L-8 6Z','#c88b50')+path('M-8 6l34-24v6L-7 11Z','#a97147')+ell(-13,6,6,4,'#d8ad70','#85603f')+line([[0,-6],[17,-17]],'#dbad6a',1.4))).join('');
-    if(type==='bench') return table()+at(0,-22,path('M-5 0l17-10 2 2L-2 3Z','#c3945a')+path('M-15-7l8-5 11 7-9 6Z','#97734e')+path('M-15-7l10 8v6l-10-8Z','#b8895b')+path('M-5 1l9-6v6l-9 6Z','#806040'));
-    if(type==='press') return table()+scroll('#a58154')+at(12,-20,box(-8,-9,13,8,2,'#777c64')+ell(-2,-9,6,2,'#a9ad92'));
-    if(type==='folio'||type.endsWith('Scroll')) {
-      const col=({folio:'#668c80',dingScroll:'#92694f',changScroll:'#af6248',jingScroll:'#668c80'})[type];
-      return table()+at(0,0,path('M-24-23l22-7 24 8-22 8Z',col)+path('M-22-22l21 6 20-6v3l-20 6-21-6Z','#ebd5a7')+path('M-18-24l13-3 5 2-13 3Z','#eddaae','none')+line([[4,-18],[21,-23]],'#e7ca97',1.2))+
-        (used?at(11,-23,ell(0,0,4,2,'#bb5d41')):'');
-    }
-    if(type.endsWith('Drum')) {
-      const factor=type==='bigDrum'?1.13:type==='midDrum'?.89:.67;
-      return at(0,0,path('M-19 0l4-10h7l-3 11m20-7 3 6 5 1-2-11','#8d603c')+
-        path('M-23-30q-4 13 3 23q18 12 38 0q8-13 3-25Z','#b35443')+
-        ell(0,-30,23,12,'#e6c895')+ell(-1,-30,17,8.1,'none','#ba9365',1)+
-        path('M-22-23q20 12 43-1M-20-9q19 11 38-1','none','#d7a561',2.5)+
-        many(7,i=>ell(-18+i*6,-20+4*Math.sin(i*.52),1.1,1.3,'#edd3a1'))+
-        path('M-12-38l19 12m5-13-17 12','none','#895936',2.3)+ell(7,-26,2,2,'#a16d42')+ell(-5,-27,2,2,'#a16d42'),factor);
-    }
-    if(type==='bells') return path('M-27 1l4-46h4l-2 44m40 2-2-46h4l4 46Z','#a46b44')+
-      path('M-31-47q7-4 10-2q20 6 42 1l9 2-2 4q-28 3-58-1Z','#a96941')+
-      many(4,i=>at(-14+i*10,-40,path('M0 0v5','none',ink,2)+path('M-2 4q-3 3-3 11l-3 7q5 4 14-1l-3-6-2-10Z',i%2?'#a89c68':'#c0a569'),.88-i*.06));
-    if(type==='pennant') return path('M-4 0l3-54h3L2 1Z','#ac7b47')+
-      '<g class="walk-pennant">'+path('M1-52q12-5 20 0q7 2 10-1l-5 8 4 4q-8 2-16-2q-7-3-13 0Z','#ce7051')+path('M5-50q9-3 15 1','none','#edbd70',2)+'</g>'+ell(0,1,8,2,'#946c46');
-    if(type==='sail') return path('M-3-2l4-70 3 1-3 70Z','#987044')+path('M2-66L-21-8l22 5 23-10Z',used?'#f7e4b2':'#d9c29b')+
-      path(used?'M1-64q12 32 23 51M1-50l17 19m-22-4 19 20m-24-6 12 8':'M2-61q-5 25-9 45l9 6 5-20-3-31','none','#af9368',1.3)+path('M-8 1h18','none','#785b40',4);
-    if(type==='helm') return path('M-7 3l5-33 7-1-1 35Z','#9a6b43')+path('M-24-23l43-14 3 3-43 17Z','#bc8a54')+ell(0,-28,4,3,'#e0b476');
-    if(type==='skiff') return path('M-35-7q31-8 66-9q-4 16-23 20Q-17 7-35-7Z','#a96e44')+path('M-35-7l16 3q26-1 50-12q-31 0-66 9Z','#dfae73')+
-      path('M-22-6q21-5 42-7q-20 8-40 9Z','#796044')+path('M-5-8l4 4m6-6 4 4','none','#dfa978',2.7)+path('M-9-15l25 16 6 1-4-5-26-14Z','#c39558');
-    if(type==='scope') return path('M1-21L-14 2m16-23 13 24m-13-24 1 20','none','#876544',3.4)+
-      path('M-17-14l30-23 6 6-29 23Z','#c9a869')+path('M-12-17l4 6m15-21 5 6','none','#816f4d',2)+path('M10-37l5-4 9 9-5 4Z','#9e855c')+ell(20,-37,3,5,'#8cb9ac');
-    return ell(0,0,8,3,glow);
+  function itemArt(type,used){
+    const picture={
+      stone:['stone',50],timber:['timber',66],bench:['mallet',63],press:['rubbingdesk',90],
+      folio:['book',65],dingScroll:['book',65],changScroll:['book',65],jingScroll:['book',65],
+      bigDrum:['drum',78],midDrum:['drum',66],smallDrum:['drum',53],
+      bells:['chimes',96],sail:['sail',72],skiff:['skiff',81],scope:['scope',78],
+      pennant:['pennant',57],helm:['helm',61]
+    }[type];
+    if(!picture)return '';
+    const era={dingScroll:'万历',changScroll:'永乐',jingScroll:'宣德'}[type];
+    return sprite(...picture)+(era?'<text x="-4" y="-18" font-size="7" fill="#715d3e" transform="rotate(8)">'+era+'</text>':'');
   }
 
   const layouts={
     timber:[[59,150],[70,225],[175,62],[222,185],[55,60]],
     drum:[[69,159],[130,80],[194,111],[66,234],[218,196]],
     boat:[[45,90],[120,61],[228,126],[86,220],[222,211]],
-    library:[[53,180],[64,67],[160,70],[95,238],[221,160]]
+    library:[[53,180],[64,67],[190,70],[60,267],[221,160]]
   };
   const clamp=(v,lo,hi)=>Math.min(Math.max(v,lo),hi);
   const storage=new Map();
@@ -203,19 +107,13 @@
   const guestBody=ell(2,3,9,3,'#574a384a')+
     path('M-7-22l2 23 6-5 4 9 5-2-4-9 8 0Z','#fff8e2','#453d32',1.7);
   const guestMarkup=()=>'<g class="walk-pointer">'+guestBody+'</g><text class="walk-emote" x="8" y="-27" hidden></text>';
-  const exitPosition=P(254,249);
-  const exitArt=plank(249,241,-3,35,27,4,'#caa474','#8b6949','#876441')+
+  const exitPosition=[528,297];
+  const exitArt=
     '<g transform="translate('+exitPosition.join(' ')+')" data-index="5" class="room-threshold" role="button" tabindex="0" aria-label="离开室内">'+
     '<ellipse cx="0" cy="3" rx="26" ry="14" fill="transparent"/><path d="M-15-1h30m-23-6 8 4 8-4" stroke="#fff0ad" stroke-width="2.5" fill="none"/>'+
     '<g class="walk-label">'+box(-28,8,56,16,5,'#f8ebc6','#6c573b')+'<text x="0" y="20" text-anchor="middle">离开</text></g></g>';
-  const columnArt=path('M-7-2v-42h14v42l-7 3Z','#a57045')+
-    ell(0,-44,7,3,'#d9ab6a')+path('M-1-40v32m5-33v28','none','#d7a66b',1.45);
-  const bookShelf=()=>{
-    const xy=P(14,87,35);
-    return at(...xy,path('M-40 0v-24h78V0Z','#916943')+
-      path('M-40-24l7-5h78l-7 5-2 24 9-5v-24','#c0925e')+
-      path('M-32-17h63v11h-63Z','#724f37'));
-  };
+  const columnArt=sprite('column',30);
+  const bookShelf=()=>'';
   function roomAtmosphere(id){
     if(id==='boat'){
       return '<g class="walk-water" pointer-events="none">'+many(10,i=>{
@@ -230,10 +128,7 @@
       '<g class="walk-dust">'+many(9,i=>ell(355+i*17%125,199+i*23%75,.65+i%3*.16,.65+i%3*.16,'#fff0b5'))+'</g></g>';
   }
   const volumeColors=['#af6248','#668c80','#92694f'];
-  const shelfSlot=i=>{
-    const [x,y]=P(14,87,35);
-    return [x-25+i*21,y-10];
-  };
+  const shelfSlot=i=>[430+i*19,181];
   function open(id,container,api={}) {
     const r=rooms[id];
     if(!r) throw new Error('Unknown walk space: '+id);
@@ -250,7 +145,7 @@
     const illustration=(i)=>{
       const [name,type]=r.items[i];
       const [x,y]=locations[i];
-      return '<g transform="translate('+x+' '+y+')" data-index="'+i+'" role="button" tabindex="0" aria-label="'+name+'，'+r.items[i][2]+'"><title>'+r.items[i][2]+'</title>'+ell(0,1,26,7,'#584e3936')+
+      return '<g transform="translate('+x+' '+y+')" data-index="'+i+'" role="button" tabindex="0" aria-label="'+name+'，'+r.items[i][2]+'">'+ell(0,1,26,7,'#584e3936')+
         '<g class="walk-object">'+itemArt(type,partial.played.has(i))+'</g>'+box(-32,-45,64,56,5,'transparent','none')+
         '<g class="walk-label">'+box(-26,7,52,15,6,'#fcf4db','#827459')+'<text x="0" y="18" text-anchor="middle">'+name+'</text></g></g>';
     };
@@ -327,8 +222,8 @@
       const [x,y]=locations[i];target.x=x;target.y=y+13;pending=i;
     }
     function within(x,y){
-      const a=(x-325)/.95,b=(y-132)/.367;
-      return P(clamp((a+b)/2,8,273),clamp((b-a)/2,8,273));
+      const dx=x-275,dy=y-190;
+      return P(clamp((.27*dx+.87*dy)/.468,8,273),clamp((-.24*dx+.96*dy)/.468,8,273));
     }
     function world(e){
       const m=svg.getScreenCTM();

@@ -9,7 +9,7 @@ const projectionCenter={x:1298,y:843};
 const courtyardState={plants:[0,0,0].map(()=>({level:0,changed:0})),filmAt:0};
 const lowMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const wateringCan='<svg viewBox="0 0 63 48" width="53" height="42" aria-hidden="true"><path d="M42 22q18-7 16 6-2 8-15 10M18 26 5 28l1 5 16 2" fill="none" stroke="#365545" stroke-width="4" stroke-linecap="round"/><path d="M8 26H2l1 12 7-3Z" fill="#e4b661" stroke="#4e5740" stroke-width="2.4"/><path d="M17 24q5-8 18-7 12 2 14 13l-5 13q-17 7-28-3Z" fill="#699475" stroke="#355943" stroke-width="2.6"/><path d="M22 20q2-10 10-10 7 0 11 9m-21 13q9 3 19 0" fill="none" stroke="#426a50" stroke-width="2.5" stroke-linecap="round"/><path d="M20 28q5-4 11-4" fill="none" stroke="#a6c097" stroke-width="2.8" stroke-linecap="round"/></svg>';
+const wateringCan='<img src="art/rebuild/can.webp" width="60" height="42" alt="">';
 
 function seedling(color){
   return '<svg viewBox="0 0 76 94" width="67" height="82" aria-hidden="true">'+
@@ -18,10 +18,7 @@ function seedling(color){
     '<path d="M40 51q-12 1-18-11 12-4 18 11m2-8q3-11 15-11-3 10-15 11" fill="#82a05d" stroke="#4d7443" stroke-width="2" stroke-linejoin="round"/>'+
     '<g class="seed-bud"><path d="M33 25q-5-9 5-12 10-1 12 9-2 8-9 8-5 0-8-5Z" fill="'+color+'" stroke="#765344" stroke-width="1.8"/></g>'+
     '<g class="seed-blossom" stroke="#80564d" stroke-width="1.5"><path d="M38 18c-14 1-17-7-12-12 3-4 8-3 12 2 2-9 8-10 12-5 2 3 2 7-1 10 9-1 13 4 10 9-2 4-8 4-15 1-6 10-15 8-17 3-2-4 3-8 11-8Z" fill="'+color+'"/><circle cx="42" cy="17" r="5" fill="#f6d985"/></g></g>'+
-    '<path d="M14 60h46l-6 24q-19 10-34-1Z" fill="#ba7656" stroke="#744832" stroke-width="2.6"/>'+
-    '<path d="M21 68q18 9 35-1m-31 8q13 5 26 0" fill="none" stroke="#d99667" stroke-width="2.2"/>'+
-    '<ellipse cx="37" cy="57" rx="25" ry="7" fill="#876644" stroke="#694631" stroke-width="2.4"/>'+
-    '<ellipse class="seed-damp" cx="38" cy="56" rx="18" ry="4.2" fill="#665540"/>'+
+    '<image href="art/rebuild/pot.webp" x="7" y="50" width="62" height="42"/>'+
     '<path d="M39 57v-10" fill="none" stroke="#527146" stroke-width="2.6" stroke-linecap="round"/>'+
     '</svg>';
 }

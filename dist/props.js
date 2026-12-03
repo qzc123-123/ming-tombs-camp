@@ -1,12 +1,13 @@
-const notePositions=[[240,526],[274,525],[304,521],[333,517],[365,513]];
+const notePositions=[[247,512],[277,510],[305,508],[333,506],[359,504]];
 const noteNames=['宫','商','角','徵','羽'];
 const noteHz=[262,294,330,392,440];
 const melody=[0,2,1,4];
 const brazierPosition={x:655,y:240};
 
-const kettleDrawing='<svg viewBox="0 0 56 46" width="48" height="40" aria-hidden="true"><path d="M11 23q-5-5-9-3l5 10 8 4m24-13q15-6 15 6 0 8-12 9" fill="none" stroke="#5a4431" stroke-width="4" stroke-linecap="round"/><path d="M15 20q5-5 10-5h7q11 0 14 12l-3 12q-14 7-29-1-5-7 1-18Z" fill="#a46747" stroke="#523c2b" stroke-width="2.4"/><path d="M15 26q15 4 28 0m-24-9q1-6 5-6h10q4 1 5 6m-12-7q0-5 4-5" fill="none" stroke="#593d2b" stroke-width="2.6" stroke-linecap="round"/><path d="M18 32q3 3 9 3" fill="none" stroke="#d89c69" stroke-width="2" stroke-linecap="round"/></svg>';
-const fireDrawing='<svg viewBox="0 0 86 82" width="84" height="80" aria-hidden="true"><ellipse cx="45" cy="69" rx="33" ry="8" fill="#51452a37"/><path d="m18 49 8 26 9-3 2-12m26-12-2 26-8-2-1-13" fill="#7a5438" stroke="#513925" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="44" cy="53" rx="31" ry="14" fill="#997659" stroke="#563a29" stroke-width="3"/><path d="M17 49h53l-6 12q-22 11-40-1Z" fill="#9d553e" stroke="#5c3e2b" stroke-width="2.5"/><ellipse cx="44" cy="48" rx="27" ry="10" fill="#4d3b30" stroke="#c08b52" stroke-width="2.5"/><g class="coal-fire"><path d="M24 48q-4-8 6-24 1 8 7 9 3-13 11-24-1 12 7 22 6-4 5-10 12 13 4 26-14 11-40 1Z" fill="#dc753f" stroke="#9a5131" stroke-width="2"/><path d="M34 47q-3-7 6-15 2 5 5 5l6-12q3 9 8 16-2 11-25 6Z" fill="#f3b557"/></g></svg>';
-const chimeDrawing='<svg viewBox="0 0 30 53" width="30" height="51" aria-hidden="true"><path d="M15 1v11" stroke="#594635" stroke-width="2.4" stroke-linecap="round"/><path d="M10 11h10l1 8 4 8 1 17-8 6-7-1-7-5 1-17 4-8Z" fill="#6e925d" stroke="#3e4c33" stroke-width="2.3" stroke-linejoin="round"/><path d="M6 38q9 4 18 0M10 22h10m-5 3v8" fill="none" stroke="#c5b47c" stroke-width="1.9" stroke-linecap="round"/></svg>';
+const kettleDrawing='<img src="art/rebuild/kettle.webp" width="48" height="50" alt="">';
+const fireDrawing='<img src="art/rebuild/brazier.webp" width="68" height="72" alt=""><i class="native-embers"></i>';
+const chimeDrawing=index=>'<img src="art/rebuild/bell'+index+'.webp" width="29" height="60" alt="">';
+
 
 class AnimatedProps {
   constructor(tour){
@@ -65,40 +66,43 @@ class AnimatedProps {
   }
   mountWindBell(){
     this.angle=0;this.velocity=0;this.lastChime=0;this.wasNear=false;this.windTime=0;
-    const artwork='<svg viewBox="0 0 83 128" width="83" height="128" aria-hidden="true"><ellipse cx="39" cy="115" rx="28" ry="7" fill="#4c533035"/><path d="M15 112V17h11v96m-16 0h22v9H10zM22 23h54l-9-8H22Z" fill="#a76840" stroke="#63472a" stroke-width="2.5" stroke-linejoin="round"/><g class="wind-pendant"><path d="M56 24v30m0 13v17" stroke="#60462d" stroke-width="2.5"/><path d="M46 61q5-17 10-17t10 17q5 6 0 8H46q-6-2 0-8Z" fill="#d6a254" stroke="#6f4a2a" stroke-width="2"/><path d="M50 78q6 5 12 0l4 19-16 7Z" fill="#c76745" stroke="#8b4e31" stroke-width="2"/></g></svg>';
-    this.windBell=this.button('wind-bell','拨一拨风铎',artwork,916,817);
+    const artwork='<svg viewBox="0 0 257 398" width="78" height="121" aria-hidden="true"><defs><clipPath id="windFrame"><path d="M0 0H257V73H146V310H257V398H0Z"/></clipPath><clipPath id="windTongue"><path d="M146 72H257V310H146Z"/></clipPath></defs><image href="art/rebuild/windbell.webp" width="257" height="398" clip-path="url(#windFrame)"/><g class="wind-pendant"><image href="art/rebuild/windbell.webp" width="257" height="398" clip-path="url(#windTongue)"/></g></svg>';
+    this.windBell=this.button('wind-bell','拨一拨风铎',artwork,1230,813);
     this.windPendant=this.windBell.querySelector('.wind-pendant');
     this.windBell.addEventListener('click',()=>{
-      this.velocity+=7.6;this.tour.propCue?.('windBell',930,811);
+      this.velocity+=3.8;this.tour.propCue?.('windBell',1230,813);
     });
   }
   tickWind(dt){
     if(!this.windBell)return;
     this.windTime+=dt;
-    const distance=Math.hypot(this.tour.position.x-930,this.tour.position.y-811);
+    const distance=Math.hypot(this.tour.position.x-1230,this.tour.position.y-813);
     const approach=distance<48;
-    if(approach&&!this.wasNear)this.velocity+=(this.tour.position.x<930?1:-1)*3.8;
+    if(approach&&!this.wasNear)this.velocity+=(this.tour.position.x<1230?1:-1)*2.2;
     this.wasNear=approach;
     const previous=this.angle;
     this.velocity+=(-this.angle*13-this.velocity*1.45+Math.sin(this.windTime*2.6)*.14)*dt;
     this.angle+=this.velocity*dt;
     if(Math.sign(previous)!==Math.sign(this.angle)&&Math.abs(this.velocity)>.6&&this.windTime-this.lastChime>.35){
       this.lastChime=this.windTime;
-      if(distance<190)this.tour.propCue?.('windBell',930,811,.36);
+      if(distance<190)this.tour.propCue?.('windBell',1230,813,.36);
     }
-    this.windPendant.setAttribute('transform','rotate('+this.angle*43+' 56 24)');
+    this.windPendant.setAttribute('transform','rotate('+this.angle*35+' 186 73)');
   }
   cancel(){
     this.courtyard?.drop();
     if(this.carry&&!this.carry.hidden){this.carry.hidden=true;this.heat=0;}
   }
   mountChimes(){
+    const frame=document.createElement('i');frame.className='scene-chime-frame';
+    frame.innerHTML='<svg viewBox="0 0 423 289" aria-hidden="true"><defs><clipPath id="chimeFrame"><rect width="423" height="58"/><rect x="0" y="50" width="78" height="239"/><rect x="345" y="50" width="78" height="239"/></clipPath></defs><image href="art/rebuild/chimes.webp" width="423" height="289" clip-path="url(#chimeFrame)"/></svg>';
+    pointPosition(frame,300,584);objects.append(frame);
     this.bells=notePositions.map(([x,y],index)=>{
       const backing=document.createElement('i');
       backing.className='chime-backing';
       pointPosition(backing,x,y+12);
       objects.append(backing);
-      const bell=this.button('scene-chime',noteNames[index]+'钟',chimeDrawing,x,y);
+      const bell=this.button('scene-chime',noteNames[index]+'钟',chimeDrawing(index),x,y);
       bell.addEventListener('pointerdown',()=>{this.lastStrike=index;this.strike(index,true);});
       bell.addEventListener('pointerenter',event=>{
         if(event.buttons===1&&this.lastStrike!==index){this.lastStrike=index;this.strike(index,true);}

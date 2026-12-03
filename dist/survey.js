@@ -1,11 +1,13 @@
-// The hit areas follow four pairs in the original game illustration.
+// Six selected pairs are laid out for this illustrated interpretation.
 // Historical species and arrangement are described in the linked notes.
 const stonePairs=[
-  {id:'lion',name:'石狮',clue:'找一对鬃毛卷曲、前爪踏着石座的石兽。',sense:'卷鬃、宽口与稳稳撑在石座上的前爪',areas:[[250,304,58,66],[366,303,72,68]]},
-  {id:'horse',name:'石马',clue:'找一对身形高挑、鬃毛顺着长颈落下的石兽。',sense:'修长的颈和细长的四肢',areas:[[231,250,77,58],[377,250,78,58]]},
-  {id:'camel',name:'石骆驼',clue:'数一数，哪一对石兽背上各有两个突起？',sense:'两个驼峰勾出石骆驼的轮廓',areas:[[238,202,70,55],[376,201,75,56]]},
-  {id:'elephant',name:'石象',clue:'最后找一对耳朵宽大、鼻尖卷起的石兽。',sense:'宽耳和卷鼻在远处也容易分辨',areas:[[242,144,78,59],[368,144,83,61]]}
-];
+  {id:'lion',name:'石狮',clue:'鬃毛卷曲，前爪稳稳撑在石座。',sense:'卷鬃与宽口'},
+  {id:'horse',name:'石马',clue:'长颈与四肢勾出修长身形。',sense:'长颈与细长四肢'},
+  {id:'camel',name:'石骆驼',clue:'背上有两个圆圆的驼峰。',sense:'双驼峰'},
+  {id:'elephant',name:'石象',clue:'宽耳与卷鼻都刻在石头里。',sense:'宽耳与卷鼻'},
+  {id:'qilin',name:'石麒麟',clue:'身上有鳞纹，头上有角。',sense:'鳞纹与角'},
+  {id:'xiezhi',name:'石獬豸',clue:'头上的独角尤其醒目。',sense:'独角与兽身'}
+].map((pair,index)=>({...pair,areas:[[252,140+index*59,64,67],[403,140+index*59,64,67]]}));
 const surveyScale=WORLD_W/800;
 
 class SacredWaySurvey {
@@ -107,7 +109,7 @@ class SacredWaySurvey {
   }
   finish(){
     this.stop();
-    if(!this.replay)this.tour.propFinish?.('step:stone','石兽守望','四对石兽已记入手札');
-    else this.tour.propMessage?.('又找到四对石兽 · 石像生手札可随时翻看');
+    if(!this.replay)this.tour.propFinish?.('step:stone','石兽守望','六对石兽已记入手札');
+    else this.tour.propMessage?.('又找到六对石兽 · 石像生手札可随时翻看');
   }
 }

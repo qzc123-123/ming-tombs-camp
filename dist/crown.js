@@ -1,18 +1,18 @@
 const crownParts=[
   {
-    id:'wings',label:'折角',x:28,y:50,
+    id:'wings',label:'折角',x:22,y:43,
     detail:'冠后的两个折角单独编成，再插入冠身。折角的形状也是辨认翼善冠的一条线索。'
   },
   {
-    id:'weave',label:'金丝',x:52,y:60,
+    id:'weave',label:'金丝',x:50,y:47,
     detail:'工匠用极细的金丝编出网状冠身。光能从网眼透过去，编织要同时顾及疏密与形状。'
   },
   {
-    id:'ornament',label:'冠饰',x:47,y:38,
+    id:'ornament',label:'冠饰',x:50,y:23,
     detail:'实物后山饰有二龙戏珠。展柜画用简化的纹饰表示这个区域，可以打开故宫资料看局部图。'
   }
 ];
-const crownCrop={x:42,y:125,w:175,h:144,imageWidth:800,imageHeight:533.333};
+const crownCrop={x:0,y:0,w:331,h:292,imageWidth:331,imageHeight:292};
 const crownSource='https://www.dpm.org.cn/Uploads/File/2020/04/15/u5e96e0b2c789d.pdf#page=15';
 const crownExhibit='https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202407/t20240710_3742034.html';
 
