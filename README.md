@@ -1,6 +1,6 @@
 # 陵间游 · 留灯候归
 
-[在线试玩](https://qzc123-123.github.io/ming-tombs-camp/) · [初筛配套材料](https://qzc123-123.github.io/ming-tombs-camp/submission/) · [操作录像](dist/media/lodge-demo.webm) · [离线Demo](dist/downloads/lodge-demo.zip)
+[项目介绍与整体规划](https://qzc123-123.github.io/ming-tombs-camp/project/) · [早期Demo](https://qzc123-123.github.io/ming-tombs-camp/) · [操作录像](dist/media/lodge-demo.webm) · [离线Demo](dist/downloads/lodge-demo.zip)
 
 当前正式入口是一段以明十三陵神道文化为灵感的PC互动短篇。驿舍与门前庭院连成一个小世界：天色将晚，守舍人未归，玩家收到一封托付，替晚归的人留一盏灯、一杯茶。
 
