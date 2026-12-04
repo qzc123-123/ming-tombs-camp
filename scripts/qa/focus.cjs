@@ -26,6 +26,22 @@ async function pose(a) {
         "!!document.pointerLockElement",
         "Optional pointer capture is really acquired",
       );
+      // Pointer Lock recenters Chrome's native mouse. Establish the CDP mouse
+      // coordinate after that warp before using the relative-coordinate driver.
+      await mouse(a, "mouseMoved", 800, 500);
+      await wait(100);
+      const before = await a.evaluate(
+        "({...garden.pointer.world,zoom:garden.camera.zoom})",
+      );
+      await mouse(a, "mouseMoved", 810, 507);
+      const after = await a.evaluate("({...garden.pointer.world})");
+      assert.ok(
+        Math.hypot(
+          after.x - before.x - 10 / before.zoom,
+          after.y - before.y - 7 / before.zoom,
+        ) < 0.02,
+        "Captured raw input follows the actual relative delta",
+      );
     }
     assert.ok(
       await a.evaluate(
