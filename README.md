@@ -1,10 +1,10 @@
-# 陵间游 · 神道驿舍
+# 陵间游 · 留灯候归
 
 [在线试玩](https://qzc123-123.github.io/ming-tombs-camp/) · [初筛配套材料](https://qzc123-123.github.io/ming-tombs-camp/submission/) · [操作录像](dist/media/lodge-demo.webm) · [离线Demo](dist/downloads/lodge-demo.zip)
 
-当前正式入口只呈现一个PC画布：以明十三陵文化为灵感创作的神道驿舍。初筛先验证自然的器物互动与统一美术，不以地图、房间或功能数量衡量完成度。
+当前正式入口是一段以明十三陵神道文化为灵感的PC互动短篇。驿舍与门前庭院连成一个小世界：天色将晚，守舍人未归，玩家收到一封托付，替晚归的人留一盏灯、一杯茶。
 
-玩家可以抚猫、拨动风扇、牵动灯笼、逐块吃点心、提壶倒茶、放下再抓取、饮茶、短暂落座与翻阅文化短页。点心可重置，茶量在水滴实际落杯后增长，停止倾倒后已经飞出的水滴仍继续落下。没有任务栏或固定玩法提示。
+读信、抚猫发现灯纸、亲手糊灯、引火、提灯出门挂起，再温茶；准备顺序可交换。脚步声、杯中余茶、挪动的椅子与新回信完成故事。风扇、点心、抚猫、提壶、饮茶和小坐仍保留自由互动。没有任务栏或悬浮指引，线索来自信件。
 
 点击“入舍”开始。默认系统光标直接操作；左键触碰与拖动，右键临时表情，Esc关闭书页或取消操作，L可选鼠标捕获。书页可切换声音。只面向PC，未制作手机交互。
 
@@ -22,18 +22,19 @@ PixiJS 8.23.0保留GPU场景，Matter.js 0.20.0提供物理基础，角色、尾
 node scripts/dev.mjs
 ```
 
-打开 `http://127.0.0.1:8188`。单场景自动检查：
+打开 `http://127.0.0.1:8188`。故事与交互检查：
 
 ```sh
 MING_QA_ORIGIN=http://127.0.0.1:8188 node scripts/qa/focus.cjs
+MING_QA_ORIGIN=http://127.0.0.1:8188 node scripts/qa/story.cjs
 ```
 
 修改运行时文件后执行 `node scripts/version-assets.mjs` 更新资源版本。初筛文档与离线包由 `scripts/package-submission.py` 生成；需要Pillow。
 
 ## 范围与来源
 
-当前是初筛单场景精细原型，不是完整园区或决赛现场成品。核心故事、关键美术、主要玩法将按现场正式命题要求创作。连通地图、更多文化场景、AI角色和NFC为后续计划。早期自由地图与房间代码保留作研究记录，默认入口不加载室外图集，不作为本次完成证明。
+当前是初筛小型故事原型，不是完整园区或决赛现场成品。核心故事、关键美术、主要玩法将按现场正式命题要求创作。连通地图、更多文化场景、AI角色和NFC为后续计划。早期自由地图与房间代码保留作研究记录，默认入口只加载本故事的专用插画，不加载早期无限世界图集，不作为本次完成证明。
 
-交互创意参考[Neal Agarwal的Cursor Camp](https://neal.fun/cursor-camp/)，没有直接打包原作图片、Rive文件或音乐，也不声称已完成全部原作的1:1复刻。驿舍是创作性空间，不是古建筑或实地测绘复原。文化书页引用[北京旅游网·神路](https://s.visitbeijing.com.cn/attraction/118373)。
+交互创意参考[Neal Agarwal的Cursor Camp](https://neal.fun/cursor-camp/)，没有直接打包原作图片、Rive文件或音乐，也不声称已完成全部原作的1:1复刻。驿舍、守舍人及留灯情节均为虚构，不是古建筑或实地测绘复原，也不把温茶点灯当作明代礼制。文化书页引用[北京旅游网·神路](https://s.visitbeijing.com.cn/attraction/118373)。
 
-[AI插画源图与提示词](art-source/README.md)；[当前单场景控制](dist/native/focus.js)。PixiJS、Matter.js、PeerJS的MIT许可随 `dist/vendor/` 保留。
+[AI插画源图与提示词](art-source/README.md)；[器物控制](dist/native/focus.js)；[故事逻辑](dist/native/story.js)。PixiJS、Matter.js、PeerJS的MIT许可随 `dist/vendor/` 保留。

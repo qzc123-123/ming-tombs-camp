@@ -1,30 +1,31 @@
 {
   "scope": "one tea lodge canvas",
+  "realCaptureVerified": false,
   "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
-  "bootMs": 1164,
+  "bootMs": 1684,
   "grabError": 2.3437142008433856e-13,
-  "recatchError": 1.6077746776921858e-13,
+  "recatchError": 0,
   "food": "chosen pastry; actual bite masks",
   "cat": "pet, release, retouch",
   "fan": {
     "before": {
-      "speed": 31.665092868240336,
-      "phase": 1.068800000000003
+      "speed": 31.667087831931745,
+      "phase": 1.0655999999999768
     },
     "after": {
-      "speed": 28.211675097069318,
-      "phase": 6.579239199869105
+      "speed": 30.04619115805226,
+      "phase": 3.651993897366805
     }
   },
-  "lamp": 0.7630699348318667,
+  "lamp": 0.7630699348318694,
   "tea": {
-    "cup": 0.26640000000000014,
+    "cup": 0.2880000000000001,
     "drops": 9,
-    "angle": -0.5992994125556472,
-    "tailAdded": 0.05759999999999993,
+    "angle": -0.5995896307101373,
+    "tailAdded": 0.057599999999999874,
     "placed": {
-      "x": 643.3352662858645,
-      "y": 513.8492680052263
+      "x": 645.9039548290602,
+      "y": 514.3411866901736
     }
   },
   "displays": [
@@ -153,11 +154,11 @@
   "frameMs": {
     "p95": 16.700000000000728,
     "p99": 16.799999999999272,
-    "max": 16.799999999999272
+    "max": 16.80000000000291
   },
   "inputP95": 1.2000000178813934,
   "cpuP95": 1.4000000059604645,
-  "immediateSubmissionCpuP95": 0.699999988079071,
+  "immediateSubmissionCpuP95": 0.7000000178813934,
   "dispatchP95": 0.5,
   "performanceWindow": "Continuous held kettle movement, with bounded input-time submission",
   "longFrames": 0,

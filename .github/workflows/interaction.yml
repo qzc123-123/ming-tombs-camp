@@ -5,6 +5,7 @@ on:
       - "dist/native/**"
       - "scripts/qa/native*.cjs"
       - "scripts/qa/focus.cjs"
+      - "scripts/qa/story*.cjs"
       - ".github/workflows/interaction.yml"
   workflow_dispatch:
     inputs:
@@ -47,6 +48,7 @@ jobs:
         run: |
           export MING_CHROME="$(command -v google-chrome)"
           dbus-run-session -- xvfb-run --auto-servernum --server-args='-screen 0 1920x1200x24' node scripts/qa/focus.cjs
+          dbus-run-session -- xvfb-run --auto-servernum --server-args='-screen 0 1920x1200x24' node scripts/qa/story.cjs
       - name: Save input evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -57,6 +59,10 @@ jobs:
             /tmp/ming-focus-final.png
             /tmp/ming-focus-failure.png
             /tmp/ming-focus-tea.png
+            /tmp/ming-story-report.json
+            /tmp/ming-story-court.png
+            /tmp/ming-story-letter.png
+            /tmp/ming-story-failure.png
             /tmp/ming-preview.log
           if-no-files-found: warn
 

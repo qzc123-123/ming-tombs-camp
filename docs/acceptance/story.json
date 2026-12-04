@@ -1,0 +1,20 @@
+{
+  "scope": "One fictional story across lodge and forecourt",
+  "realCaptureVerified": false,
+  "earRoots": [
+    {
+      "x": -16,
+      "y": -6,
+      "parent": true
+    },
+    {
+      "x": 18,
+      "y": -6,
+      "parent": true
+    }
+  ],
+  "hookAlignment": 0,
+  "complete": true,
+  "endingRead": true,
+  "errors": []
+}

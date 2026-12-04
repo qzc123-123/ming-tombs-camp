@@ -239,3 +239,37 @@ body.focused #entry {
   background: #38251729;
   backdrop-filter: blur(2px);
 }
+
+.entry-story {
+  font-size: 24px;
+  letter-spacing: 0.5em;
+  margin: -14px 0 12px 0.5em;
+}
+.entry-line {
+  font-size: 15px;
+  letter-spacing: 0.12em;
+  opacity: 0.85;
+  margin-bottom: 30px;
+}
+.letter-sign {
+  text-align: right;
+  margin-top: 28px;
+}
+.story-source {
+  font-size: 14px;
+  line-height: 1.8;
+  border-top: 1px solid #aca47b60;
+  margin-top: 30px;
+  padding-top: 18px;
+}
+.story-source summary {
+  cursor: pointer;
+  letter-spacing: 0.12em;
+  color: #81724f;
+}
+.story-end {
+  font-size: 15px;
+  color: #827250;
+  border-top: 1px solid #b3a17460;
+  padding-top: 20px;
+}

@@ -171,6 +171,7 @@
       });
       this.app.stage.eventMode = "none";
       await MingIllustrated.load();
+      if (this.focused) await MingStory.load();
       if (!this.focused) await MingWorldIllustrated.load();
       $("garden").append(this.app.canvas);
       this.world = new Container({ isRenderGroup: true });
@@ -1039,7 +1040,7 @@
     presentDirectManipulation() {
       if (
         !this.focused ||
-        this.drag?.type !== "carry" ||
+        !["carry", "storycarry"].includes(this.drag?.type) ||
         !this.ready ||
         !this.entered ||
         document.getElementById("journal").open

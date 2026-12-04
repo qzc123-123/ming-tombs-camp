@@ -132,11 +132,13 @@
     r.headRestY = -37;
     const ears = [];
     for (const [name, x, angle] of [
-      ["earLeft", -23, -0.09],
+      ["earLeft", -16, -0.09],
       ["earRight", 18, 0.09],
     ]) {
       const ear = new Container();
-      ear.position.set(x, -15);
+      // The head is oval: both ear roots must overlap its curved upper edge.
+      // Keep ears under the face artwork and parented to the head during turns.
+      ear.position.set(x, -6);
       ear.rotation = angle;
       ear.addChild(part(name, 21, 24));
       head.addChild(ear);
@@ -153,6 +155,7 @@
     head.addChild(eyes);
     r.eyes = eyes;
     r.ear = ears[1];
+    r.ears = ears;
     let phase = 0,
       feel = 0,
       lastTime;

@@ -1,0 +1,23 @@
+{
+  "scope": "One fictional story across lodge and forecourt",
+  "realCaptureVerified": false,
+  "earRoots": [
+    {
+      "x": -16,
+      "y": -6,
+      "parent": true
+    },
+    {
+      "x": 18,
+      "y": -6,
+      "parent": true
+    }
+  ],
+  "hookAlignment": 0,
+  "complete": true,
+  "endingRead": true,
+  "errors": [],
+  "origin": "file:// from the exact delivery ZIP",
+  "zipBytes": 9569125,
+  "zipSHA256": "dd9a2fa67d6b560a32fd8a73df0640af2c7176896883a6dd34bb084a6054d619"
+}

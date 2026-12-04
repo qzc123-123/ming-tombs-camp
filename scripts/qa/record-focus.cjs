@@ -7,7 +7,7 @@ const { mkdirSync, writeFileSync } = require("node:fs");
   try {
     await boot(a, 1920, 1080, 1, "focus-recording");
     await a.evaluate(
-      `(()=>{garden.recordCursor=true;const stream=garden.app.canvas.captureStream(30);if(garden.sound.context){const out=garden.sound.context.createMediaStreamDestination();garden.sound.master.connect(out);out.stream.getAudioTracks().forEach(track=>stream.addTrack(track));}window.focusClip={chunks:[],recorder:new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp9,opus',videoBitsPerSecond:4000000})};focusClip.recorder.ondataavailable=e=>focusClip.chunks.push(e.data);focusClip.recorder.start();})()`,
+      `(()=>{garden.recordCursor=true;const stream=garden.app.canvas.captureStream(30);if(garden.sound.context){const out=garden.sound.context.createMediaStreamDestination();garden.sound.master.connect(out);out.stream.getAudioTracks().forEach(track=>stream.addTrack(track));}window.focusClip={chunks:[],recorder:new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp9,opus',videoBitsPerSecond:2000000})};focusClip.recorder.ondataavailable=e=>focusClip.chunks.push(e.data);focusClip.recorder.start();})()`,
     );
     const glide = async (x, y, ms = 450, held = false) => {
       const start = await a.evaluate("({...garden.pointer.world})");
@@ -22,57 +22,8 @@ const { mkdirSync, writeFileSync } = require("node:fs");
         await wait(20);
       }
     };
-    await wait(600);
-    await glide(929, 356);
-    await down(a, 929, 356);
-    await glide(900, 387, 250, true);
-    await glide(872, 356, 250, true);
-    await up(a, 872, 356);
-    await wait(350);
-    await glide(590, 560);
-    await down(a, 590, 560);
-    await glide(632, 563, 450, true);
-    await glide(590, 560, 450, true);
-    await up(a, 590, 560);
-    await wait(350);
-    await glide(370, 140);
-    await down(a, 370, 140);
-    await glide(300, 150, 550, true);
-    await up(a, 300, 150);
-    await wait(700);
-    await glide(304, 464);
-    for (let i = 0; i < 3; i++) {
-      await click(a, 304, 464);
-      await wait(170);
-    }
-    await glide(236, 464, 250);
-    await click(a, 236, 464);
-    await wait(400);
-    await glide(156, 509);
-    await down(a, 156, 509);
-    await glide(417, 410, 1000, true);
-    await until(
-      a,
-      "garden.focus.cup>.45",
-      "The recorded tea actually fills the cup",
-    );
-    await wait(500);
-    await glide(156, 509, 900, true);
-    await up(a, 156, 509);
-    await wait(650);
-    await glide(380, 469);
-    await click(a, 380, 469);
-    await wait(650);
-    await glide(1030, 529);
-    await click(a, 1030, 529);
-    await until(
-      a,
-      'document.getElementById("journal").open',
-      "Open the cultural note",
-    );
-    await wait(800);
-    await press(a, "Escape", "Escape");
-    await wait(900);
+    await require("./story-flow.cjs").flow(a, true);
+    await wait(1800);
     await a.evaluate(
       `window.focusClipResult=new Promise(resolve=>{focusClip.recorder.onstop=()=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.readAsDataURL(new Blob(focusClip.chunks,{type:'video/webm'}));};focusClip.recorder.stop();})`,
     );

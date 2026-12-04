@@ -287,6 +287,7 @@
     f.waterEmission = 0;
     updateCakes(g);
     MingExtras.wire(g);
+    MingStory.mount(g);
     resize(g);
   }
   function resize(g) {
@@ -301,6 +302,7 @@
           innerHeight / g.camera.zoom / bg.texture.height,
         ),
       );
+    MingStory.resize(g);
   }
   function landing(g, x, y) {
     const f = g.focus;
@@ -424,7 +426,7 @@
         f.lastPourCue = g.clock;
       }
     }
-    if (s.heat > 0.45 && Math.random() < dt * 7) {
+    if (s.heat > 0.45 && g.story?.area !== "court" && Math.random() < dt * 7) {
       const source = spout(o);
       g.particle(source.x + 8, source.y - 3, {
         vx: -4 + Math.sin(g.clock) * 3,
@@ -547,7 +549,7 @@
       .fill(0xe3d7ac)
       .ellipse(0, -23, 12.2, 3.65)
       .fill({ color: 0x8e612e, alpha: f.cup });
-    if (f.cup > 0.15 && Math.random() < dt * 2)
+    if (f.cup > 0.15 && g.story?.area !== "court" && Math.random() < dt * 2)
       g.particle(380, 459, {
         vx: Math.sin(t) * 3,
         vy: -12,
@@ -609,6 +611,7 @@
       t - f.lastShared > (g.drag?.o === f.kettle ? 0.05 : 1)
     )
       shareTea(g);
+    MingStory.frame(g, dt);
     audio(g);
   }
   function cursor(g) {
@@ -616,7 +619,7 @@
       g.cursorNode.rotation = 0;
       return;
     }
-    const p = g.worldToScreen(870, 579);
+    const p = g.worldToScreen(g.focus.chairObject.x, 579);
     g.cursorNode.position.set(p.x, p.y);
     g.cursorNode.rotation = 0.1;
     g.cursorNode.visible = true;
@@ -648,23 +651,7 @@
     f.purr.gain.setTargetAtTime(f.purring ? 0.03 : 0, ctx.currentTime, 0.09);
   }
   function journal(g) {
-    if (g.drag) g.drag.forceDrop = true;
-    g.release();
-    g.focus.seated = false;
-    document.body.classList.remove("seated");
-    const pages = document.getElementById("pages");
-    pages.innerHTML =
-      '<small>明十三陵 · 神道驿舍</small><h2>一页山陵记</h2><p>神道是明十三陵的前导部分，石牌坊、大红门、碑亭、石像生与龙凤门，串起一条通往山陵的道路。</p><p>路旁排列狮、獬豸、骆驼、象、麒麟与马六类石兽。这里的茶舍与器物，是围绕十三陵主题创作的一处休憩空间。</p><p class="source"><a href="https://s.visitbeijing.com.cn/attraction/118373" target="_blank" rel="noopener">北京旅游网 · 神路</a></p><button class="small-button" id="lodgeSound">' +
-      (g.profile.sound ? "关闭声音" : "开启声音") +
-      "</button>";
-    document.getElementById("lodgeSound").onclick = () => {
-      g.profile.sound = !g.profile.sound;
-      g.sound.enable(g.profile.sound);
-      document.getElementById("lodgeSound").textContent = g.profile.sound
-        ? "关闭声音"
-        : "开启声音";
-    };
-    g.openJournal();
+    MingStory.journal(g);
   }
   function receive(g, e) {
     const f = g.focus;
