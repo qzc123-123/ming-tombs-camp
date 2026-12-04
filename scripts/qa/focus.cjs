@@ -103,7 +103,11 @@ async function pose(a) {
       "({speed:garden.focus.fan.state.speed,phase:garden.focus.fan.state.phase})",
     );
     assert.ok(Math.abs(fan.speed) > 3);
-    await wait(180);
+    await until(
+      a,
+      `Math.abs(garden.focus.fan.state.phase-${fan.phase})>.2&&Math.abs(garden.focus.fan.state.speed)<${Math.abs(fan.speed)}`,
+      "The released rotor advances and slows",
+    );
     const fanAfter = await a.evaluate(
       "({speed:garden.focus.fan.state.speed,phase:garden.focus.fan.state.phase})",
     );
@@ -295,7 +299,8 @@ async function pose(a) {
     await a.evaluate(
       "garden.frameTimes=[];garden.metrics.inputToFrame=[];garden.metrics.cpu=[];garden.metrics.inputCpu=[];garden.metrics.dispatchDelay=[]",
     );
-    for (let i = 0; i < 300; i++) {
+    const performanceSamples = process.env.MING_SWIFTSHADER === "1" ? 40 : 300;
+    for (let i = 0; i < performanceSamples; i++) {
       await mouse(
         a,
         "mouseMoved",
