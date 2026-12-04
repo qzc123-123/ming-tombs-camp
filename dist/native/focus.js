@@ -217,10 +217,7 @@
     f.chairObject.hit = (x, y) => Math.abs(x) < 32 && y > -85 && y < 4;
     f.chairObject.interact = () => {
       f.seated = !f.seated;
-      f.seatRaw = {
-        x: g.motion?.rawX ?? g.pointer.x,
-        y: g.motion?.rawY ?? g.pointer.y,
-      };
+      f.seatWorld = { ...g.pointer.world };
       f.chair.velocity = 2.2;
       g.cue("wood", 870, 620, 0.25);
     };
@@ -565,9 +562,11 @@
     if (
       f.seated &&
       Math.hypot(
-        (g.motion?.rawX ?? 0) - f.seatRaw.x,
-        (g.motion?.rawY ?? 0) - f.seatRaw.y,
-      ) > 16
+        g.pointer.world.x - f.seatWorld.x,
+        g.pointer.world.y - f.seatWorld.y,
+      ) *
+        g.camera.zoom >
+        16
     )
       f.seated = false;
     document.body.classList.toggle("seated", f.seated);
