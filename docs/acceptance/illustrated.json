@@ -1,0 +1,19 @@
+{
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+  "cat": {
+    "headMovement": -4.164841679811339,
+    "rotation": 0.07807873042513538,
+    "tailDeformed": true
+  },
+  "fan": "separate live rotor",
+  "lantern": "hinged with flexible tassel",
+  "cake": {
+    "scale": [
+      1,
+      1
+    ],
+    "mask": true,
+    "bites": 1
+  },
+  "errors": []
+}

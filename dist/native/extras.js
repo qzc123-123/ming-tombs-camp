@@ -163,6 +163,10 @@
         A.path("M-142-33Q-101-100 0-105Q101-100 142-31", "none", "#c8c7a6", 6),
     );
     bridge.hit = () => false;
+    if (MingWorldIllustrated.ready) {
+      for (const child of bridge.node.removeChildren()) child.destroy();
+      bridge.node.addChild(MingWorldIllustrated.bridge());
+    }
     const rod = g.add("rod", 1053, 505, { id: "shore-rod", action: "fishing" });
     fishing(g, rod);
     const detector = object(
@@ -338,13 +342,37 @@
           delete proxy.interact;
           basePress({ o: proxy, part: hit.part });
           if (g.drag?.o === proxy) g.drag.o = o;
-          share(g, o, "press", { side: g.pointer.world.x < o.x ? -1 : 1 });
+          share(g, o, "press", {
+            side: g.pointer.world.x < o.x ? -1 : 1,
+            ...(o.kind === "wheel"
+              ? { phase: o.state.phase, speed: o.state.speed, at: Date.now() }
+              : {}),
+          });
         };
       }
       o.receive = (e) => {
         if (o.kind === "cat") o.state.press.velocity += 4;
         if (o.kind === "fan") o.state.speed += 14;
-        if (o.kind === "wheel") o.state.speed += 4;
+        if (o.kind === "wheel") {
+          if (g.drag?.o === o) {
+            if (e.action === "press") o.state.speed += 4.2;
+            return;
+          }
+          if ([e.phase, e.speed].every(Number.isFinite)) {
+            const age = clamp(
+                (Date.now() - (e.at || Date.now())) / 1000,
+                0,
+                0.3,
+              ),
+              decay = Math.exp(-age * 0.3),
+              expected = e.phase + (e.speed * (1 - decay)) / 0.3;
+            o.state.phaseError = Math.atan2(
+              Math.sin(expected - o.state.phase),
+              Math.cos(expected - o.state.phase),
+            );
+            o.state.speed = clamp(e.speed * decay, -32, 32);
+          } else o.state.speed += 4.2;
+        }
         if (o.kind === "windbell") o.state.angle.velocity += (e.side || 1) * 4;
         if (o.kind === "seesaw") o.state.angle.velocity += (e.side || 1) * 1.8;
       };

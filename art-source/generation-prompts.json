@@ -1,0 +1,137 @@
+[
+  {
+    "asset": "lodge-v2/background.png",
+    "mode": "built-in image_gen.imagegen",
+    "transparent_background": false,
+    "prompt": "Use case: style-transfer. Asset type: production 2D game interior BACKGROUND, not a mockup. Image 1 is the edit target and loose floor-plan guide. Image 2 is ONLY a reference for drawing quality, hand ink, flat cel colors, lively perspective and cohesive game illustration; do not copy its furniture or Western architecture. Redraw Image 1 as a beautifully authored Ming Tombs garden keeper's Chinese timber lodge, at a wide 3:2-ish composition matching Image 1, ideally 3072x2000 or the highest available resolution. Keep the back-wall / floor boundary around 34 percent down the image and keep the entire middle and lower floor playable. Replace simplistic geometry with confident slightly irregular dark brown-black contour lines, rich amber wood grain, joinery, carved beam brackets, restrained red-brown pillars, jade-green lower wall panels, three elegant Chinese lattice windows looking onto leafy trees, a few scrolls and ceramic vessels on shallow BACK-WALL shelves, and modest cloth curtains at the far sides. Use colorful clean hand-drawn 2D cartoon game illustration like reference 2: clear silhouettes, carefully designed flat shadow shapes, subtle material details; not realism, watercolor, pixels, 3D rendering or sterile vector icons. IMPORTANT: remove ALL foreground interactive items from Image 1: the cat and mat, food and table, fan, chair, loose open book, lanterns, heart bubble, floor exit marker and corner interface buttons. Do not bake any of those objects into the background; they will be independently animated in the game. Leave their former foreground positions clear. Produce a continuous coherent room with warm window-light shapes on a well-drawn perspective plank floor; no UI, no lettering, no borders, no watermark. Architectural detail belongs mainly on the rear wall and outer edges. The art must look like an actual richly illustrated playful scene, with consistent perspective and contact shadows, not pasted photographic cutouts.",
+    "style_references": [
+      {
+        "filename": "ming-native-room-lodge.png",
+        "sha256": "6fa7de2685f8f3ae2c89022c6fb5302ce2b41efadaaa6fded5e806ac84f52780"
+      },
+      {
+        "filename": "ming-ref-70.png",
+        "sha256": "763a7b52cad60f75b22829ddf28d40a75bc251aef8e2666e8bd734bc389e454e"
+      }
+    ],
+    "generated_at": "2026-12-03T23:39:32.939Z"
+  },
+  {
+    "asset": "lodge-v2/animation-parts.png",
+    "mode": "built-in image_gen.imagegen",
+    "transparent_background": true,
+    "prompt": "Use case: style-transfer / production game animation assets. Transform these references into ONE meticulously laid out transparent 3-by-3 sprite sheet, landscape canvas. Image 1 is the exact drawing style and warm amber/jade/dark-ink palette to match. Image 2 is ONLY the loose reference for the little lodge props and friendly sleeping cat. Draw new high-quality 2D cartoon game components with confident dark hand ink, restrained cel shadows, subtle wood grain, delightful asymmetric shapes, matching Image 1. Genuinely transparent background; no paper, no white sticker rims, no checkerboard baked in, no text or grid lines. Nine equal rectangular cells in exactly 3 columns and 3 rows, each component centered with large clear separation and no overlap, nothing cut off. These are SEPARATE LAYERS for an articulated game, not nine finished scenes. Row 1 left: side-view body/torso of a cute reclining orange tabby cat facing left, without head, front paws or tail. Row 1 middle: its round friendly tabby head, cream muzzle, tiny nose and whiskers, no ears and NO EYE MARKS because the eyelids will be animated in code; leave normal fur where eyes belong. Row 1 right: its detached curled striped tail, base at lower left, tip curling above it. Row 2 left: two separate triangular tabby ears, one in each half of this cell. Row 2 middle: a pair of relaxed front paws for the same cat, together as one component. Row 2 right: a charming antique jade-and-brass tabletop fan STAND AND OUTER CIRCULAR RING ONLY, inside of the ring completely transparent, no blades or grille in the circle. Row 3 left: the fan's detached four-blade jade rotor centered on a brass hub, straight-on view. Row 3 middle: an empty small Chinese carved wooden tea table seen from a slightly raised game perspective, front legs visible, broad clear tabletop, no food or extra objects. Row 3 right: a small empty pale celadon oval platter in the LEFT HALF, and ONE rectangular golden steamed cake in the RIGHT HALF, distinct and separated. Keep ALL components complete and independently usable, with no ground/cast shadows; the game supplies contact shadows. Highest available sharp illustration quality.",
+    "style_references": [
+      {
+        "filename": "exec-9c50859b-a209-4793-9703-a139ecd9136c.png",
+        "sha256": "0e69e5e35e14fcd577c0b85d023907eff7d4f9d9cfe8d26a1d33496708fd6705"
+      },
+      {
+        "filename": "ming-native-room-lodge.png",
+        "sha256": "6fa7de2685f8f3ae2c89022c6fb5302ce2b41efadaaa6fded5e806ac84f52780"
+      }
+    ],
+    "generated_at": "2026-12-03T23:42:28.906Z"
+  },
+  {
+    "asset": "lodge-v2/furniture-parts.png",
+    "mode": "built-in image_gen.imagegen",
+    "transparent_background": true,
+    "prompt": "Use case: style-transfer, game animation components. Transform the supplied illustration style into a SECOND production sprite sheet on genuinely transparent alpha. Match the confident dark ink, amber wood, jade-green accents, warm cel shading and subtle material detail of both references exactly. This is a clean 2-row, 3-column sheet, six equally spaced separate objects, each complete and centered within its own cell with generous transparent margins; no text, no grid, no paper background, no cast shadows, no glow. Top left: an orange-red silk Chinese hanging lantern BODY ONLY, elegant rounded faceted form with golden ribs and tiny restrained floral detail, no hanging cord, no tassel. Top middle: the lantern's detached dangling red silk tassel and short gold-bead attachment, long flexible ribbons, root at top center. Top right: a small beautifully drawn Ming-style wooden chair, slightly raised front view, curved simple crest rail, carved corner joints, woven amber seat, legs fully visible. Bottom left: an open Chinese thread-bound book on its own sage-green cloth cover, cream pages with a few expressive ink-like strokes rather than readable text, slightly raised view. Bottom middle: an oval hand-woven straw mat, perspective ellipse three times wider than tall, natural irregular braided edge and clear warm fibers, no objects on it. Bottom right: a small green glazed Chinese teacup and saucer, slightly raised game view, simple elegant dark contour. Flat hand-drawn cartoon game art, high-quality authored shapes and charming asymmetry, not photorealistic, not 3D, not icons on white stickers. All parts must be usable as separate animated foreground layers.",
+    "style_references": [
+      {
+        "filename": "exec-9c50859b-a209-4793-9703-a139ecd9136c.png",
+        "sha256": "0e69e5e35e14fcd577c0b85d023907eff7d4f9d9cfe8d26a1d33496708fd6705"
+      },
+      {
+        "filename": "exec-5bdfb030-4591-4946-9dd2-b053762354e7.png",
+        "sha256": "87cdf5eccd7f7a26ee564984326e28d0e09e2250019ba0bc2a654e8751ef7ea2"
+      }
+    ],
+    "generated_at": "2026-12-03T23:46:53.138Z"
+  },
+  {
+    "asset": "world-v2/stone-beasts.png",
+    "mode": "built-in image_gen.imagegen",
+    "transparent_background": true,
+    "prompt": "Use case: style-transfer, original 2D Chinese heritage game assets. Transform the supplied hand-drawn cartoon art direction into a clean transparent 3-column by 2-row sheet of SIX different Ming Tombs Sacred Way stone guardian sculptures. Match the references' confident slightly irregular dark contour lines, warm cel-shaded shapes and carefully drawn charming details. These are carved STONE STATUES, not live animals and not photo cutouts. Use warm pale limestone, restrained gray-olive shadows, incised carving details, a little moss around the bases; no realistic rendering, no 3D CGI. Each sculpture fully visible on its own low rectangular carved stone plinth, slight three-quarter game view, facing left, consistent perspective, consistent ground level. Each should fill roughly 80 percent of its equal square cell, with wide completely transparent separation and absolutely no overlap, no background, no text or labels, no ground shadow. Top row left: a proud seated Chinese stone lion with curled mane, rounded paws and an expressive guardian face. Top row center: a standing xiezhi, a single-horned guardian beast with sturdy hooves and restrained carved fur. Top row right: a kneeling two-humped stone camel, both humps clearly visible, curved long neck. Bottom row left: a standing stone elephant, correct four legs, large ears, tusks and a lowered gently curling trunk. Bottom row center: a standing qilin, clearly a Chinese mythical hooved creature with antlers, scales, dragon-like head and curled tail, not another lion or cat. Bottom row right: a graceful standing stone horse with carved mane and tail. All six must be distinct and anatomically readable, detailed enough for a high-resolution PC game, with the same authored illustration quality as the references.",
+    "style_references": [
+      {
+        "filename": "exec-9c50859b-a209-4793-9703-a139ecd9136c.png",
+        "sha256": "0e69e5e35e14fcd577c0b85d023907eff7d4f9d9cfe8d26a1d33496708fd6705"
+      },
+      {
+        "filename": "exec-5bdfb030-4591-4946-9dd2-b053762354e7.png",
+        "sha256": "87cdf5eccd7f7a26ee564984326e28d0e09e2250019ba0bc2a654e8751ef7ea2"
+      }
+    ],
+    "generated_at": "2026-12-04T00:21:48.484Z"
+  },
+  {
+    "asset": "world-v2/willow-plum-parts.png",
+    "mode": "built-in image_gen.imagegen",
+    "transparent_background": true,
+    "prompt": "Create a new game art animation-component sheet in exactly the SAME chunky ink cartoon style as the supplied pine and outdoor scene references. 2 columns by 2 rows, equal cells, substantial transparent gaps. TOP LEFT a willow tree trunk and bare branches WITHOUT foliage, brown winding trunk firmly rooted, front view slightly from above. TOP RIGHT the willow's entire green weeping foliage crown, separated from trunk, lush broad rounded clusters with long flowing hanging leaves grouped into simple flat teardrop shapes, not realistic individual thin needles. BOTTOM LEFT a plum tree trunk and winding bare branches WITHOUT blossoms, about same proportions as willow trunk. BOTTOM RIGHT the matching entire pink plum blossom crown, branches with clustered five-petal blossoms, off-white and muted coral pink, plenty of transparent gaps through crown. Both trees should be around 1.0 wide by 1.1 tall when assembled; trunk layers slightly smaller than crowns. All four independent layers standalone, completely separated, no shared shadows, no ground tiles, no labels, transparent background. Confident dark charcoal smooth outer outlines, 2-tone cel shading with simple broad color masses, warm bark, fresh jade willow foliage. Match reference outline weight. Absolutely avoid realism, painterly texture, fine bark grain, glow or white sticker borders. Large clear readable silhouettes, polished premium web animation illustration assets.",
+    "style_references": [
+      {
+        "filename": "exec-4ca56b91-2f68-4a2e-bd34-7777c66959c3.png",
+        "sha256": "0b36620ab2a6bd955ffb2e72dd1cf59cb0a9bf7990a27f394fa4989cdecc0130"
+      },
+      {
+        "filename": "ming-ref-5.png",
+        "sha256": "a91265afb43fdf56c68a9b6ba0698580e932bb31b9adcec8217c738d6ad4f645"
+      }
+    ],
+    "generated_at": "2026-12-04T00:31:27.805Z"
+  },
+  {
+    "asset": "world-v2/buildings.png",
+    "mode": "built-in image_gen.imagegen",
+    "transparent_background": true,
+    "prompt": "Create one ORIGINAL game asset atlas with FOUR independent Chinese Ming-era architecture props, 2 columns by 2 rows, all on true transparent background. Match the confident dark ink outlines, cheerful broad cel-shaded color masses, slightly elevated front-facing 2.5D cartoon perspective from the supplied references. This is for a premium browser cursor toy set at the Ming Tombs, NOT pixel art, not realistic architecture painting. TOP LEFT: wide WHITE LIMESTONE ceremonial stone paifang, SIX stone pillars forming FIVE open passages, central passage taller and wider, elaborate carved stone horizontal beams and tiered white stone cap roofs, all carved white limestone, NO green tiled roofs. TOP RIGHT: majestic Ming hall, broad gold-yellow glazed hipped roof with gently upturned corners, red timber pillars, green/blue painted dougong brackets, warm limestone steps and terrace, central DARK EMPTY OPEN RECTANGULAR DOORWAY around 1/5 facade width; NO door leaves in opening. BOTTOM LEFT: small inviting Chinese craftsman's timber workshop with jade-green tiled pitched roof, warm timber facade, little lattice side windows, cream stone base, DARK EMPTY central door opening with NO door leaves. BOTTOM RIGHT: Ming imperial red gatehouse, gold glazed roof, red facade and chunky columns, central dark empty doorway with NO door leaves, matching stone step terrace. All buildings have bases near horizontal, facade faces straight toward viewer with roof top and step tops visible, no dramatic isometric angle. Each object fills its own equal cell with generous fully transparent padding and NO intersections. No surroundings, grass, floor patches, trees, labels, writing, birds, or separate props. Detail should be broad clean carved patterns, refined believable roof construction, readable chunky silhouettes. Restrained 2-tone shadows, no watercolor noise or photoreal textures. Crisp dark contours; do not use white sticker border or glow. The four props must look like one hand-drawn game world.",
+    "style_references": [
+      {
+        "filename": "ming-ref-5.png",
+        "sha256": "a91265afb43fdf56c68a9b6ba0698580e932bb31b9adcec8217c738d6ad4f645"
+      },
+      {
+        "filename": "background.png",
+        "sha256": "0e69e5e35e14fcd577c0b85d023907eff7d4f9d9cfe8d26a1d33496708fd6705"
+      }
+    ],
+    "generated_at": "2026-12-04T00:32:40.244Z"
+  },
+  {
+    "asset": "world-v2/pine-parts-v2.png",
+    "mode": "built-in image_gen.imagegen",
+    "transparent_background": true,
+    "prompt": "Rearrange this exact cartoon pine animation sheet into TWO EQUAL WIDTH COLUMNS with a fully transparent vertical gutter separating the columns from top to bottom. Preserve the drawing style, colors, linework and shapes exactly. LEFT HALF contains ONLY the bare trunk and roots, with all branches inside the left half and at least 8% transparent padding on every side of that left-half cell. RIGHT HALF contains ONLY the COMPLETE broad green pine crown, scaled uniformly to fit entirely within the right-half cell with at least 8% transparent padding on each side. The crown will be wider and shorter within its cell while the trunk taller: this is intentional, runtime will restore their relative scale. CRITICAL: Neither object's bounding rectangle may cross the middle of the canvas; a clean full-height transparent 8%-width vertical gap between the two is needed for rectangular sprite atlas extraction. No other objects, no labels, no shadows or background. True alpha transparency.",
+    "style_references": [
+      {
+        "filename": "exec-4ca56b91-2f68-4a2e-bd34-7777c66959c3.png",
+        "sha256": "0b36620ab2a6bd955ffb2e72dd1cf59cb0a9bf7990a27f394fa4989cdecc0130"
+      }
+    ],
+    "generated_at": "2026-12-04T00:35:11.459Z"
+  },
+  {
+    "asset": "world-v2/pavilion-bridge.png",
+    "mode": "built-in image_gen.imagegen",
+    "transparent_background": true,
+    "prompt": "Create TWO original outdoor environment props for this same Ming-era hand-inked cartoon game, matching the reference's confident dark outlines, broad cel shading, believable Chinese architectural craftsmanship and warm stone colors. Two equal horizontal cells, clear full-height transparent gap. LEFT: a small beautiful open Chinese pavilion, jade green glazed hexagonal roof with gold finial, upturned corners, individually readable broad tiles, red timber columns and carved green/gold dougong, low wood side balustrades, inviting empty entrance in front, warm cream limestone platform with two steps. Viewer is slightly elevated looking at its front, seeing floor and roof top, same 2.5D perspective as reference. Pavilion has real depth with a few rear posts behind front posts. RIGHT: a small traditional white limestone single-arch garden bridge seen directly from the SIDE slightly from above, bridge axis goes LEFT to RIGHT across a river; full shallow curved arched walking deck from left to right with cream carved balustrades and many squat posts on front and rear edges. One clear open empty arch below, side masonry made of large distinct stone blocks. Tiny dark cracks, few tasteful carved stone panel patterns, no overgrown moss. The walking surface is gently arched and visible from above. Both objects separate and fully visible, no river, no ground patch, no water under arch, no surroundings, no additional items, no text, no labels. True transparent alpha background including between pavilion columns and under bridge arch. Each prop entirely inside its own half with at least 8% empty margin on all four sides; no pixels crossing center gutter. Crisp cartoon contour, minimal restrained texture, no realistic rendering, no shadow cast onto imaginary background, no glow.",
+    "style_references": [
+      {
+        "filename": "buildings.png",
+        "sha256": "6c46e65c73856f6b30fef58ea38a36331277e8d1c746b64f2e769c5ec50fb596"
+      }
+    ],
+    "generated_at": "2026-12-04T01:53:34.153Z"
+  },
+  {
+    "asset": "lodge-v2/tea-parts.png",
+    "mode": "built-in image_gen.imagegen",
+    "transparent_background": true,
+    "prompt": "Create an ORIGINAL animation prop parts atlas for the same premium warm Chinese cartoon tea lodge as the two supplied sheets. Match their exact dark brown hand-inked outlines, muted jade ceramic, honey wood/gold accents and restrained cel-shaded volume. THREE separated components in THREE EQUAL WIDTH columns on a landscape canvas, with FULL-HEIGHT transparent gutters and generous padding. LEFT COLUMN: a charming squat jade glazed Chinese tea kettle BODY with long LEFT pointing spout, gently arching dark brass TOP carry handle, rounded belly and stable foot, tasteful small cream cloud motif. The kettle has an EMPTY small oval OPEN neck at its top; absolutely NO LID, no steam, no water. Perspective is front facing, slightly from above, with visible top oval. Handle must be connected to the body and entirely inside left cell. MIDDLE COLUMN: the matching kettle's separate small domed jade LID with a gold/brown knob, same top oval perspective; draw this lid large within its cell for production detail, runtime will scale it down. RIGHT COLUMN: a small squat cream clay charcoal TEA BRAZIER with a circular dark top grate and large front arched fire opening. Opening is dark empty inside, absolutely NO fire and NO smoke; animated fire will be added in code. Three short feet and a few carved relief lines, strong clear silhouette. Brazier front is visible and its top ellipse visible from above. All three completely isolated on true transparent alpha background; each part entirely inside its equal cell, minimum 10% margin on ALL edges. No floor patches, cast shadows, lettering, labels, border, white halo or glow. Detailed enough to look hand illustrated beside the supplied furniture, but NOT photorealistic, not glossy 3D, not dense gritty texture.",
+    "generated_at": "2026-12-04T05:33:37.614Z"
+  }
+]

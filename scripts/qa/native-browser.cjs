@@ -173,6 +173,7 @@ async function pointClick(browser, where) {
     `(()=>{const e=${where};if(!e)throw Error('missing target');const b=e.getBoundingClientRect();return {x:b.x+b.width/2,y:b.y+b.height/2}})()`,
   );
   await browser.call("Input.dispatchMouseEvent", { type: "mouseMoved", ...at });
+  browser.lastMouse = { ...at };
   for (const type of ["mousePressed", "mouseReleased"]) {
     await browser.call("Input.dispatchMouseEvent", {
       type,

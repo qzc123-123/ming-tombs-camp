@@ -72,6 +72,8 @@
   class Garden {
     constructor() {
       this.app = new PIXI.Application();
+      this.focused =
+        new URLSearchParams(location.search).get("mode") !== "world";
       this.ready = false;
       this.clock = 0;
       this.frameTimes = [];
@@ -80,6 +82,8 @@
         inputSamples: 0,
         maxPointerError: 0,
         inputToFrame: [],
+        inputCpu: [],
+        dispatchDelay: [],
         cpu: [],
         longFrames: 0,
         physicsSteps: 0,
@@ -166,6 +170,8 @@
         powerPreference: "high-performance",
       });
       this.app.stage.eventMode = "none";
+      await MingIllustrated.load();
+      if (!this.focused) await MingWorldIllustrated.load();
       $("garden").append(this.app.canvas);
       this.world = new Container({ isRenderGroup: true });
       this.ground = new Container();
@@ -179,11 +185,14 @@
       this.cursorNode = this.makeCursor(profile.worn);
       this.app.stage.addChild(this.cursorNode);
       this.cursorNode.visible = false;
-      this.mountWorld();
-      if (window.MingExtras) MingExtras.mount(this);
-      MingDetails.mount(this);
-      this.camera.x = innerWidth / 2 - 600;
-      this.camera.y = innerHeight * 0.62 - 530;
+      if (this.focused) MingFocus.mount(this);
+      else {
+        this.mountWorld();
+        if (window.MingExtras) MingExtras.mount(this);
+        MingDetails.mount(this);
+        this.camera.x = innerWidth / 2 - 600;
+        this.camera.y = innerHeight * 0.62 - 530;
+      }
       this.bind();
       this.world.position.set(this.camera.x, this.camera.y);
       this.updateTiles();
@@ -310,7 +319,9 @@
       this.burst(this.pointer.world.x, this.pointer.world.y, 0xe3ca73, 7);
     }
     add(kind, x, y, options = {}) {
-      const node = A[kind] ? A[kind](options.variant) : A.rocks();
+      const factory =
+        (MingIllustrated.ready && MingIllustrated[kind]) || A[kind];
+      const node = factory ? factory(options.variant) : A.rocks();
       node.position.set(x, y);
       node.zIndex = y;
       this.depth.addChild(node);
@@ -494,7 +505,7 @@
       const c = new Container();
       c.position.set(cx * 768, cy * 768);
       const g = new Graphics();
-      g.rect(0, 0, 768, 768).fill(0x92b765);
+      g.rect(0, 0, 768, 768).fill(0x92b955);
       for (let i = 0; i < 65; i++) {
         const x = hash(cx, cy, i + 10) * 768,
           y = hash(cx, cy, i + 100) * 768;
@@ -503,9 +514,9 @@
           .moveTo(x, y)
           .quadraticCurveTo(x + 1, y - 5, x + 5, y - 6)
           .stroke({
-            color: i % 3 ? 0x819e64 : 0xc3ce94,
-            width: 1,
-            alpha: 0.45,
+            color: i % 3 ? 0x6b9442 : 0xc5d87c,
+            width: 1.25,
+            alpha: 0.65,
           });
       }
       for (let i = 0; i < 20; i++) {
@@ -516,7 +527,7 @@
           y,
           13 + hash(cx, cy, i + 400) * 50,
           5 + hash(cx, cy, i + 500) * 13,
-        ).fill({ color: 0xbbcb8d, alpha: 0.14 });
+        ).fill({ color: 0xb9cf70, alpha: 0.2 });
       }
       c.addChild(g);
       const road = new Graphics();
@@ -555,6 +566,47 @@
           });
       }
       c.addChild(flecks);
+      const verge = new Graphics();
+      for (
+        let i = Math.floor((wx - 80) / 61);
+        i <= Math.ceil((wx + 848) / 61);
+        i++
+      ) {
+        for (const side of [-1, 1]) {
+          const xx = i * 61 + hash(i, side, 31) * 25,
+            yy = ry(xx) + side * (85 + hash(i, side, 32) * 7),
+            x = xx - wx,
+            y = yy - wy;
+          if (y < -24 || y > 792) continue;
+          verge
+            .moveTo(x - 7, y + 2)
+            .quadraticCurveTo(x - 11, y - 5, x - 9, y - 9)
+            .moveTo(x - 2, y + 1)
+            .quadraticCurveTo(x - 1, y - 8, x + 2, y - 11)
+            .moveTo(x + 3, y + 2)
+            .quadraticCurveTo(x + 7, y - 4, x + 11, y - 5)
+            .stroke({ color: 0x527a37, width: 1.6, cap: "round", alpha: 0.8 });
+          if (hash(i, side, 33) > 0.68) {
+            verge
+              .moveTo(x + 18, y + 1)
+              .lineTo(x + 19, y - 13)
+              .stroke({ color: 0x547a3c, width: 1.1 });
+            const color = hash(i, side, 34) > 0.5 ? 0xffe8af : 0xf2a9a0;
+            for (let petal = 0; petal < 5; petal++) {
+              const angle = (petal * Math.PI * 2) / 5;
+              verge
+                .circle(
+                  x + 19 + Math.cos(angle) * 2.6,
+                  y - 14 + Math.sin(angle) * 2.6,
+                  2.1,
+                )
+                .fill(color);
+            }
+            verge.circle(x + 19, y - 14, 1.3).fill(0xc9953f);
+          }
+        }
+      }
+      c.addChild(verge);
       const river = new Graphics();
       for (const [width, color] of [
         [259, 0x668b59],
@@ -692,10 +744,10 @@
         if (!this.ready) return;
         this.entered = true;
         $("entry").hidden = true;
-        $("book").hidden = false;
+        $("book").hidden = this.focused;
         this.sound.enable(profile.sound);
         this.network();
-        this.capturePointer();
+        if (!this.focused) this.capturePointer();
       };
       $("book").onclick = () => this.journal();
       $("journal").querySelector(".close").onclick = () =>
@@ -704,8 +756,11 @@
         this.returnToCapture = false;
       });
       window.addEventListener(
-        "pointermove",
+        this.focused && "onpointerrawupdate" in window
+          ? "pointerrawupdate"
+          : "pointermove",
         (e) => {
+          MingMotion.read(this, e);
           if (e.target.closest("dialog,#entry,#book")) return;
           if (this.wheel) {
             MingMood.move(this, e);
@@ -714,6 +769,11 @@
           const now = performance.now(),
             dt = Math.max(0.004, (now - this.pointer.last) / 1000),
             prev = { ...this.pointer.world };
+          if (this.focused) {
+            this.metrics.dispatchDelay.push(now - e.timeStamp);
+            if (this.metrics.dispatchDelay.length > 600)
+              this.metrics.dispatchDelay.shift();
+          }
           if (document.pointerLockElement) {
             this.pointer.world.x += e.movementX / this.camera.zoom;
             this.pointer.world.y += e.movementY / this.camera.zoom;
@@ -764,6 +824,7 @@
           this.lastInputAt = e.timeStamp;
           this.metrics.inputSamples++;
           this.handleMove(prev);
+          this.presentDirectManipulation();
           if (this.ride)
             this.ride.input = clamp(
               (this.ride.input || 0) + e.movementX * 0.012,
@@ -781,12 +842,13 @@
           return;
         }
         if (e.button === 1) {
-          this.panning = {
-            x: e.clientX,
-            y: e.clientY,
-            cx: this.camera.x,
-            cy: this.camera.y,
-          };
+          if (!this.focused)
+            this.panning = {
+              x: this.pointer.x,
+              y: this.pointer.y,
+              cx: this.camera.x,
+              cy: this.camera.y,
+            };
           e.preventDefault();
           return;
         }
@@ -822,12 +884,18 @@
         this.pointer.down = false;
       });
       window.addEventListener("blur", () => {
+        if (this.focused) MingFocus.cancel(this);
+        MingMotion.cancel(this, true);
+        MingMotion.state(this).focused = false;
         MingMood.cancel(this);
         this.keys.clear();
         if (this.drag) this.drag.forceDrop = true;
         this.release();
         this.pointer.down = false;
         this.panning = null;
+      });
+      window.addEventListener("focus", () => {
+        MingMotion.state(this).focused = true;
       });
       window.addEventListener("keydown", (e) => {
         if (e.target.matches("input,textarea")) return;
@@ -848,6 +916,8 @@
           e.preventDefault();
         }
         if (k === "escape") {
+          if (this.focused) MingFocus.cancel(this);
+          MingMotion.cancel(this, true);
           MingMood.cancel(this);
           if (document.pointerLockElement) document.exitPointerLock();
           if (this.ride) {
@@ -859,7 +929,7 @@
             return;
           }
           if ($("journal").open) this.closeJournal(false);
-          else if (this.room) this.leaveRoom();
+          else if (this.room && !this.focused) this.leaveRoom();
           else {
             if (this.drag) this.drag.forceDrop = true;
             this.release();
@@ -896,6 +966,7 @@
         this.previous = performance.now();
         this.accumulator = 0;
         if (document.hidden) {
+          if (this.focused) MingFocus.cancel(this);
           this.keys.clear();
           if (this.drag) this.drag.forceDrop = true;
           this.release();
@@ -907,6 +978,7 @@
         "wheel",
         (e) => {
           e.preventDefault();
+          if (this.focused) return;
           if (e.ctrlKey) {
             const before = this.screenToWorld(e.clientX, e.clientY);
             this.camera.zoom = clamp(
@@ -960,8 +1032,40 @@
         this.pointer.world = this.screenToWorld(this.pointer.x, this.pointer.y);
       }
       this.viewport = { w, h, resolution };
+      if (this.focused) MingFocus.resize(this);
+    }
+    presentDirectManipulation() {
+      if (
+        !this.focused ||
+        this.drag?.type !== "carry" ||
+        !this.ready ||
+        !this.entered ||
+        document.getElementById("journal").open
+      )
+        return;
+      if (this.inputPresentedAtFrame !== this.metrics.frames) {
+        this.inputPresentedAtFrame = this.metrics.frames;
+        this.inputPresentations = 0;
+      }
+      if (this.inputPresentations >= 2) return;
+      // Bound input submissions so a 1000 Hz mouse cannot flood the GPU.
+      this.inputPresentations++;
+      if (document.pointerLockElement || this.recordCursor)
+        this.cursorNode.position.set(this.pointer.x, this.pointer.y);
+      const started = performance.now();
+      this.app.renderer.render(this.app.stage);
+      const submitted = performance.now();
+      this.metrics.inputCpu.push(submitted - started);
+      if (this.metrics.inputCpu.length > 600) this.metrics.inputCpu.shift();
+      if (this.lastInputAt) {
+        this.metrics.inputToFrame.push(submitted - this.lastInputAt);
+        if (this.metrics.inputToFrame.length > 600)
+          this.metrics.inputToFrame.shift();
+        this.lastInputAt = 0;
+      }
     }
     press(hit) {
+      if (this.focused && MingFocus.press(this, hit)) return;
       if (this.ride) {
         this.ride.jump ??= { time: 0 };
         return;
@@ -1011,7 +1115,10 @@
         this.drag = {
           o,
           type: "fan",
-          angle: Math.atan2(p.y - o.y + 78, p.x - o.x),
+          angle: Math.atan2(
+            p.y - o.y - o.rig.rotor.y,
+            p.x - o.x - o.rig.rotor.x,
+          ),
         };
         this.note(320, o.x, o.y);
         return;
@@ -1118,7 +1225,7 @@
       if (d?.type === "fan" || d?.type === "wheel") {
         const o = d.o,
           angle = Math.atan2(
-            (p.y - o.y + (d.type === "fan" ? 78 : 29)) *
+            (p.y - o.y + (d.type === "fan" ? -o.rig.rotor.y : 29)) *
               (d.type === "wheel" ? 2.8 : 1),
             p.x - o.x,
           ),
@@ -1128,6 +1235,20 @@
           );
         o.state.speed = clamp(o.state.speed + delta * 12, -32, 32);
         d.angle = angle;
+        if (
+          d.type === "wheel" &&
+          performance.now() - (o.lastShared || 0) > 50
+        ) {
+          o.lastShared = performance.now();
+          this.broadcast({
+            kind: "surface",
+            object: o.id,
+            action: "spin",
+            phase: o.state.phase,
+            speed: o.state.speed,
+            at: Date.now(),
+          });
+        }
       }
       if (this.drag?.o?.onDrag) this.drag.o.onDrag(p, this.drag);
       if (this.pointer.down) {
@@ -1147,6 +1268,15 @@
         return;
       }
       if (d.o.onRelease) d.o.onRelease(d);
+      if (d.type === "wheel")
+        this.broadcast({
+          kind: "surface",
+          object: d.o.id,
+          action: "spin",
+          phase: d.o.state.phase,
+          speed: d.o.state.speed,
+          at: Date.now(),
+        });
       if (d.joint) {
         Composite.remove(this.physics.world, d.joint);
         const samples = d.samples || [],
@@ -1277,6 +1407,7 @@
       }
       if (o.kind === "tree") {
         r.canopy.rotation = Math.sin(t * 0.8 + o.x) * 0.018;
+        r.flex?.(t, o.x);
         r.fronds?.forEach(
           (f, i) => (f.rotation = Math.sin(t * 1.1 + i) * 0.038),
         );
@@ -1324,9 +1455,10 @@
           8,
         );
         r.head.rotation = s.angle.value;
-        r.head.y = -28 - s.press.value * 4;
+        r.head.y = (r.headRestY ?? -28) - s.press.value * 4;
         r.body.scale.y = 1 + Math.sin(t * 2) * 0.012;
         r.tail.rotation = Math.sin(t * (pet ? 6 : 1.3)) * (pet ? 0.18 : 0.055);
+        r.flex?.(t, pet);
         r.eyes.scale.y = 1 - s.press.value * 0.65;
         if (r.paws) {
           r.paws.y =
@@ -1337,15 +1469,25 @@
         }
       }
       if (o.kind === "seesaw") {
-        const target = this.drag?.o === o ? this.drag.side * 0.26 : 0;
+        const before = s.angle.value;
+        const target = MingMotion.load(this, o) * 0.26;
         spring(s.angle, target, dt, 55, 4.8);
         s.angle.value = clamp(s.angle.value, -0.39, 0.39);
         r.plank.rotation = s.angle.value;
+        MingMotion.seesaw(this, o, before, s.angle.value, dt);
       }
       if (o.kind === "wheel") {
-        s.phase += s.speed * dt;
-        s.speed *= Math.exp(-dt * 0.47);
+        const before = s.phase,
+          damping = Math.exp(-dt * 0.3);
+        s.phase += (s.speed * (1 - damping)) / 0.3;
+        s.speed *= damping;
+        if (s.phaseError) {
+          const correction = s.phaseError * (1 - Math.exp(-dt * 12));
+          s.phase += correction;
+          s.phaseError -= correction;
+        }
         r.disc.rotation = s.phase;
+        MingMotion.wheel(this, o, before, s.phase, dt);
       }
       if (o.kind === "ball") {
         o.x = o.body.position.x;
@@ -1574,6 +1716,7 @@
         this.metrics.physicsSteps++;
         if (window.MingExtras) MingExtras.stepBoat(this, 1 / 120);
       }
+      MingMotion.begin(this, elapsed);
       if (!paused)
         for (const o of this.objects)
           this.updateObject(o, Math.min(elapsed, 0.04));
@@ -1602,8 +1745,10 @@
             p.x < innerWidth + 260 &&
             p.y > 0 &&
             p.y < innerHeight + 300;
-          if (t.visible)
+          if (t.visible) {
             t.rig.canopy.rotation = Math.sin(this.clock * 0.8 + t.x) * 0.018;
+            t.rig.flex?.(this.clock, t.x);
+          }
         }
       }
       for (const o of this.objects) {
@@ -1631,6 +1776,7 @@
           o.kind = "collected";
         }
       }
+      if (this.focused) MingFocus.frame(this, paused ? 0 : elapsed);
       this.updateEffects(paused ? 0 : elapsed);
       this.updatePeers(elapsed);
       if ((document.pointerLockElement || this.ride) && !this.wheel) {
@@ -1660,6 +1806,7 @@
         });
       }
       MingMood.tick(this, elapsed);
+      if (this.focused) MingFocus.cursor(this);
       if (window.MingRooms) MingRooms.frameTransition(this, elapsed);
       if (this.metrics.frames % 120 === 0) {
         this.objects = this.objects.filter((o) => {
@@ -1688,6 +1835,8 @@
       requestAnimationFrame((t) => this.frame(t));
     }
     travel(id) {
+      if (this.focused) return;
+      MingMotion.cancel(this);
       this.stopBoat();
       const o = origins[id];
       this.camera.x = innerWidth / 2 - (o.x + 650) * this.camera.zoom;
@@ -1706,6 +1855,7 @@
       else if (window.MingRooms) MingRooms.open(this, action, o);
     }
     leaveRoom() {
+      if (this.focused) return;
       if (window.MingRooms) MingRooms.close(this);
     }
     openJournal() {
@@ -1722,6 +1872,7 @@
       if (resume && restore) this.capturePointer();
     }
     journal(page = "main") {
+      if (this.focused) return MingFocus.journal(this);
       if (this.wheel) MingMood.end(this);
       if (this.drag) this.drag.forceDrop = true;
       this.release();
@@ -1887,7 +2038,7 @@
     network() {
       if (location.protocol === "file:" || !window.Peer) return;
       const param = new URLSearchParams(location.search),
-        room = param.get("room") || "garden";
+        room = param.get("room") || (this.focused ? "tea-lodge" : "garden");
       this.net = new PageRoom(
         room,
         () => {
@@ -1925,6 +2076,10 @@
         if (peer) MingMood.show(peer.node, e.value);
         return;
       }
+      if (this.focused && e.kind === "focus") {
+        MingFocus.receive(this, e);
+        return;
+      }
       if (e.kind === "body") {
         const o = this.objects.find((o) => o.id === e.object && o.body);
         if (
@@ -1943,7 +2098,7 @@
         }
         return;
       }
-      if (e.kind === "native") {
+      if (e.kind === "native" || e.kind === "surface") {
         for (const o of this.objects)
           if (o.id === e.object && o.receive) {
             this.remoteEvents++;

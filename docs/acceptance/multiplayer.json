@@ -1,6 +1,20 @@
 {
   "expressions": "passed",
   "sharedVolley": "passed",
+  "seesawBalance": [
+    -0.021348946240812537,
+    0.0015191507382554612
+  ],
+  "sharedWheel": [
+    {
+      "phase": 1.7676102701801386,
+      "speed": 3.6697169189459604
+    },
+    {
+      "phase": 1.7716273260158195,
+      "speed": 3.668506112156814
+    }
+  ],
   "first": {
     "host": true,
     "peers": 1,
@@ -9,7 +23,7 @@
   "second": {
     "host": false,
     "peers": 1,
-    "events": 4
+    "events": 5
   },
   "errors": [],
   "hostRecovery": true,

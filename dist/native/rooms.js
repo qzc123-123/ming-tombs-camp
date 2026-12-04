@@ -48,6 +48,7 @@
   function transition(g, run) {
     if (g.transition) return;
     MingMood.cancel(g);
+    MingMotion.cancel(g);
     if (g.drag) g.drag.forceDrop = true;
     g.release();
     const screen = g.worldToScreen(g.pointer.world.x, g.pointer.world.y);
@@ -79,6 +80,7 @@
     if (r > 0) q.cover.circle(q.screen.x, q.screen.y, r).cut();
   }
   function open(g, kind, source) {
+    if (g.focused) return;
     if (!titles[kind] || g.transition) return;
     transition(g, () => {
       const saved = {};
@@ -159,6 +161,7 @@
     });
   }
   function close(g) {
+    if (g.focused) return;
     if (!g.room || g.transition) return;
     transition(g, () => {
       const old = g.world;
@@ -183,6 +186,10 @@
     return c;
   }
   function studio(g, kind) {
+    if (kind === "lodge" && MingIllustrated.ready) {
+      MingIllustrated.background(g);
+      return;
+    }
     const panel =
       {
         lodge: "#557764",
@@ -382,11 +389,11 @@
     shape(
       g,
       "yard-ground",
-      A.box(-1000, -600, 3200, 2200, "#a4c282", 0, "none") +
+      A.box(-1000, -600, 3200, 2200, "#92b955", 0, "none") +
         A.path(
           "M-100 667Q340 581 662 660Q992 721 1320 637",
           "none",
-          "#d6c599",
+          "#f0d579",
           78,
         ),
       0,
@@ -476,8 +483,15 @@
     );
   }
   function book(g, x, y, id) {
+    let table;
+    if (g.room === "walk:lodge" && MingIllustrated.ready) {
+      table = g.add("table", x, 630, { interactive: false });
+      table.node.scale.set(0.7);
+      y = 575;
+    }
     const o = g.add("book", x, y, { action: "book" });
-    o.hit = (x, y) => Math.abs(x) < 47 && y > -43 && y < 7;
+    if (table) o.node.zIndex = table.y + 1;
+    o.hit = (x, y) => Math.abs(x) < 47 && y > -54 && y < 7;
     o.interact = () => g.study(id);
     return o;
   }
@@ -557,29 +571,34 @@
       cake = g.add("cake", 330, 495, { action: "cake" }),
       cat = g.add("cat", 620, 594, { action: "cat" }),
       fan = g.add("fan", 900, 440, { action: "fan" }),
-      lamp = g.add("lantern", 370, 270, { action: "lantern" }),
+      lamp = g.add("lantern", 370, 205, { action: "lantern" }),
       chair = g.add("chair", 890, 638, { action: "chair" });
-    shape(
-      g,
-      "cat-mat",
-      A.ell(0, 0, 83, 24, "#b69767", "#91784d", 1.4) +
-        A.ell(0, 0, 73, 18, "none", "#cfb87f", 2) +
-        A.path(
-          "M-54-10l108 20m-108-12 108 15m-108-6 95 10",
-          "none",
-          "#bcaa74",
-          1,
-        ),
-      620,
-      602,
-      g.ground,
-    );
+    if (MingIllustrated.ready) MingIllustrated.mat(g, 620, 602);
+    else
+      shape(
+        g,
+        "cat-mat",
+        A.ell(0, 0, 83, 24, "#b69767", "#91784d", 1.4) +
+          A.ell(0, 0, 73, 18, "none", "#cfb87f", 2) +
+          A.path(
+            "M-54-10l108 20m-108-12 108 15m-108-6 95 10",
+            "none",
+            "#bcaa74",
+            1,
+          ),
+        620,
+        602,
+        g.ground,
+      );
     cake.node.zIndex = table.y + 1;
     lamp.rig.shadow.visible = false;
     s.bites ??= 0;
     cake.rig.pieces.forEach(
       (n, i) => (n.visible = i >= Math.floor(s.bites / 3)),
     );
+    if (cake.rig.bite)
+      for (let i = 0; i < 5; i++)
+        cake.rig.bite(i, i === Math.floor(s.bites / 3) ? s.bites % 3 : 0);
     touch(g, cake, () => {
       if (s.bites === 15) {
         s.bites = 0;
@@ -588,14 +607,18 @@
           n.alpha = 1;
           n.scale.set(1);
         });
+        if (cake.rig.bite) for (let i = 0; i < 5; i++) cake.rig.bite(i, 0);
         return;
       }
       const i = Math.floor(s.bites / 3),
         n = cake.rig.pieces[i];
       s.bites++;
       n.visible = s.bites % 3 !== 0;
-      n.scale.y = 1 - (s.bites % 3) * 0.25;
-      n.y = -11 - (i % 2) * 3 + (s.bites % 3) * 5;
+      if (cake.rig.bite) cake.rig.bite(i, s.bites % 3);
+      else {
+        n.scale.y = 1 - (s.bites % 3) * 0.25;
+        n.y = -11 - (i % 2) * 3 + (s.bites % 3) * 5;
+      }
       g.burst(cake.x + n.x, cake.y - 16, 0xd8b57c, 6);
       g.note(523 + Math.random() * 50, cake.x, cake.y);
       if (s.bites === 15) g.award("lodge:cake");
@@ -604,6 +627,9 @@
       lamp.state.motion ??= { value: 0, velocity: 0 };
       lamp.state.motion.velocity += (g.pointer.world.x > lamp.x ? 1 : -1) * 4;
     });
+    lamp.hit = (x, y) =>
+      (Math.abs(x) < 36 && y > -103 && y < -32) ||
+      (Math.abs(x) < 14 && y >= -32 && y < 5);
     lamp.update = (dt) => {
       s.lamp ??= { value: 0, velocity: 0 };
       damp(s.lamp, 0, dt, 45, 2.8);
@@ -612,6 +638,7 @@
         lamp.state.motion = null;
       }
       lamp.rig.hanger.rotation = s.lamp.value;
+      lamp.rig.flex?.(s.lamp.velocity, g.clock);
       return true;
     };
     touch(g, chair, () => {
@@ -1539,19 +1566,19 @@
       landings: 0,
       squash: { value: 0, velocity: 0 },
     });
-    const kick = (p = g.pointer.world) => {
+    const kick = (p = g.pointer.world, velocity = g.pointer) => {
       q.vx = clamp(
-        q.vx * 0.35 + (ball.x - p.x) * 8 + g.pointer.vx * 0.12,
+        q.vx * 0.35 + (ball.x - p.x) * 8 + velocity.vx * 0.12,
         -280,
         280,
       );
       q.vy = clamp(
-        q.vy * 0.35 + (ball.y - 15 - q.z - p.y) * 4 + g.pointer.vy * 0.06,
+        q.vy * 0.35 + (ball.y - 15 - q.z - p.y) * 4 + velocity.vy * 0.06,
         -140,
         140,
       );
-      q.vz = clamp(475 - g.pointer.vy * 0.06, 380, 610);
-      q.spin = clamp(q.vx * 0.035 + g.pointer.vx * 0.002, -12, 12);
+      q.vz = clamp(475 - velocity.vy * 0.06, 380, 610);
+      q.spin = clamp(q.vx * 0.035 + velocity.vx * 0.002, -12, 12);
       q.squash.velocity += 2.2;
       q.lastHit = g.clock;
       q.lastInputHitAt = performance.now();
@@ -1575,7 +1602,8 @@
     ball.interact = () => {
       if (performance.now() - (q.lastInputHitAt ?? -Infinity) > 90) kick();
     };
-    ball.onPointerMove = (p, previous) => {
+    ball.onPointerMove = (p, previous, motion) => {
+      const velocity = motion ? { vx: motion.x, vy: motion.y } : g.pointer;
       const dx = p.x - previous.x,
         dy = p.y - previous.y,
         center = { x: ball.x, y: ball.y - 15 - q.z },
@@ -1588,10 +1616,10 @@
         contact = { x: previous.x + dx * t, y: previous.y + dy * t };
       if (
         Math.hypot(contact.x - center.x, contact.y - center.y) < 26 &&
-        Math.hypot(g.pointer.vx, g.pointer.vy) > 100 &&
+        Math.hypot(velocity.vx, velocity.vy) > 100 &&
         performance.now() - (q.lastInputHitAt ?? -Infinity) > 160
       )
-        kick(contact);
+        kick(contact, velocity);
     };
     ball.receive = (e) => {
       if (

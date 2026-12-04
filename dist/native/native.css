@@ -7,7 +7,7 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #a3bf80;
+  background: #4c3125;
   color: #4e5039;
   font-family: "Songti SC", "STSong", serif;
 }
@@ -231,4 +231,11 @@ body:has(dialog[open]) #garden {
 }
 body.riding #garden {
   cursor: none;
+}
+body.seated #garden {
+  cursor: none;
+}
+body.focused #entry {
+  background: #38251729;
+  backdrop-filter: blur(2px);
 }

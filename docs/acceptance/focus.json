@@ -1,0 +1,165 @@
+{
+  "scope": "one tea lodge canvas",
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+  "bootMs": 1164,
+  "grabError": 2.3437142008433856e-13,
+  "recatchError": 1.6077746776921858e-13,
+  "food": "chosen pastry; actual bite masks",
+  "cat": "pet, release, retouch",
+  "fan": {
+    "before": {
+      "speed": 31.665092868240336,
+      "phase": 1.068800000000003
+    },
+    "after": {
+      "speed": 28.211675097069318,
+      "phase": 6.579239199869105
+    }
+  },
+  "lamp": 0.7630699348318667,
+  "tea": {
+    "cup": 0.26640000000000014,
+    "drops": 9,
+    "angle": -0.5992994125556472,
+    "tailAdded": 0.05759999999999993,
+    "placed": {
+      "x": 643.3352662858645,
+      "y": 513.8492680052263
+    }
+  },
+  "displays": [
+    {
+      "dpr": 2,
+      "pixels": [
+        3840,
+        2160
+      ],
+      "view": [
+        1920,
+        1080
+      ],
+      "bounds": {
+        "minX": 0,
+        "minY": -100,
+        "maxX": 1920,
+        "maxY": 1180,
+        "matrix": {
+          "array": null,
+          "a": 1.25,
+          "b": 0,
+          "c": 0,
+          "d": 1.25,
+          "tx": 960,
+          "ty": 540
+        }
+      },
+      "center": {
+        "x": 960,
+        "y": 540
+      }
+    },
+    {
+      "dpr": 1.25,
+      "pixels": [
+        1800,
+        1125
+      ],
+      "view": [
+        1440,
+        900
+      ],
+      "bounds": {
+        "minX": 0,
+        "minY": -30,
+        "maxX": 1440,
+        "maxY": 930,
+        "matrix": {
+          "array": null,
+          "a": 0.9375,
+          "b": 0,
+          "c": 0,
+          "d": 0.9375,
+          "tx": 720,
+          "ty": 450
+        }
+      },
+      "center": {
+        "x": 720,
+        "y": 450
+      }
+    },
+    {
+      "dpr": 1,
+      "pixels": [
+        2560,
+        1080
+      ],
+      "view": [
+        2560,
+        1080
+      ],
+      "bounds": {
+        "minX": 0,
+        "minY": -313.33333333333337,
+        "maxX": 2560,
+        "maxY": 1393.3333333333335,
+        "matrix": {
+          "array": null,
+          "a": 1.6666666666666667,
+          "b": 0,
+          "c": 0,
+          "d": 1.6666666666666667,
+          "tx": 1280,
+          "ty": 540
+        }
+      },
+      "center": {
+        "x": 1280,
+        "y": 540
+      }
+    },
+    {
+      "dpr": 3,
+      "pixels": [
+        3300,
+        2250
+      ],
+      "view": [
+        1100,
+        750
+      ],
+      "bounds": {
+        "minX": -12.5,
+        "minY": 0,
+        "maxX": 1112.5,
+        "maxY": 750,
+        "matrix": {
+          "array": null,
+          "a": 0.732421875,
+          "b": 0,
+          "c": 0,
+          "d": 0.732421875,
+          "tx": 550,
+          "ty": 375
+        }
+      },
+      "center": {
+        "x": 550,
+        "y": 375
+      }
+    }
+  ],
+  "worldAtlasRequests": 0,
+  "frameMs": {
+    "p95": 16.700000000000728,
+    "p99": 16.799999999999272,
+    "max": 16.799999999999272
+  },
+  "inputP95": 1.2000000178813934,
+  "cpuP95": 1.4000000059604645,
+  "immediateSubmissionCpuP95": 0.699999988079071,
+  "dispatchP95": 0.5,
+  "performanceWindow": "Continuous held kettle movement, with bounded input-time submission",
+  "longFrames": 0,
+  "errors": []
+}

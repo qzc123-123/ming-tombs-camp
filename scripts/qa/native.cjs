@@ -30,7 +30,14 @@ async function boot(
     deviceScaleFactor: dpr,
     mobile: false,
   });
-  await a.call("Page.navigate", { url: origin + page + "?room=" + room });
+  await a.call("Page.navigate", {
+    url:
+      origin +
+      page +
+      "?room=" +
+      room +
+      (process.env.MING_QA_FOCUS === "1" ? "" : "&mode=world"),
+  });
   await until(a, "window.garden?.ready", "GPU startup");
   await pointClick(a, 'document.getElementById("enter")');
   await wait(150);
@@ -45,9 +52,20 @@ async function mouse(a, type, x, y, extra = {}) {
     ...(type === "mouseMoved" ? {} : { button: "left", clickCount: 1 }),
     ...extra,
   });
+  a.lastMouse = { x, y };
 }
 async function at(a, x, y) {
-  return a.evaluate(`garden.worldToScreen(${x},${y})`);
+  const p = await a.evaluate(
+    `(()=>{const target=garden.worldToScreen(${x},${y}),screen=garden.worldToScreen(garden.pointer.world.x,garden.pointer.world.y);return{target,screen,locked:!!document.pointerLockElement,virtual:!!garden.motion?.virtual,raw:{x:garden.motion?.rawX??garden.pointer.x,y:garden.motion?.rawY??garden.pointer.y}}})()`,
+  );
+  if (p.locked) {
+    const raw = a.lastMouse || p.raw;
+    return {
+      x: raw.x + p.target.x - p.screen.x,
+      y: raw.y + p.target.y - p.screen.y,
+    };
+  }
+  return p.target;
 }
 async function down(a, x, y) {
   const p = await at(a, x, y);
