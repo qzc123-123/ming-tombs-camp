@@ -139,7 +139,7 @@
         s.paper.node.visible = false;
         s.lantern.skin.texture = textures.lantern;
         s.lantern.skin.height = 114;
-        g.cue("page", s.lantern.x, s.lantern.y, 0.5);
+        g.cue("cast", s.lantern.x, s.lantern.y, 0.5);
       } else {
         s.paper.returning = { x: 690, y: 596 };
       }
@@ -238,7 +238,7 @@
       offset: { x: g.pointer.world.x - o.x, y: g.pointer.world.y - o.y },
     };
     o.returning = null;
-    g.cue("page", o.x, o.y, 0.2);
+    g.cue("cast", o.x, o.y, 0.2);
   }
   function carry(o, p, d) {
     d.moved ||= Math.hypot(p.x - d.start.x, p.y - d.start.y) > 4;
@@ -352,7 +352,7 @@
       s.lightTime += dt;
       if (s.lightTime > 0.55) {
         s.lit = true;
-        g.cue("chime", 150, 540, 0.4);
+        g.cue("windBell", 150, 540, 0.4);
       }
     } else s.lightTime = Math.max(0, s.lightTime - dt * 2);
     const intensity = s.lit ? 1 : clamp(s.lightTime / 0.55, 0, 0.7);
@@ -408,7 +408,7 @@
         s.caption.text = "灯下，有人归来。";
         s.caption.alpha = 1;
         s.endingAt = t;
-        g.cue("chime", 480, 580, 0.25);
+        g.cue("windBell", 480, 580, 0.25);
       }
     }
     if (s.complete) s.caption.alpha = clamp(1 - (t - s.endingAt - 3) / 3, 0, 1);
