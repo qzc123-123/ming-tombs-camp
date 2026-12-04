@@ -853,7 +853,9 @@
           return;
         }
         if (e.button !== 0) return;
-        $("garden").setPointerCapture?.(e.pointerId);
+        // DOM pointer capture is invalid while Pointer Lock is active.
+        if (!document.pointerLockElement)
+          $("garden").setPointerCapture?.(e.pointerId);
         if (document.pointerLockElement) {
           const ui = document
             .elementFromPoint(this.pointer.x, this.pointer.y)

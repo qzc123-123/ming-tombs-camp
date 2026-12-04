@@ -154,7 +154,16 @@ async function pose(a) {
     await a.shot("focus-tea");
     await move(a, 650, 430, true);
     const beforeTail = await a.evaluate("garden.focus.cup");
-    await wait(450);
+    await until(
+      a,
+      `garden.focus.cup>${beforeTail}`,
+      "Emitted tea keeps falling after the pour stops",
+    );
+    await until(
+      a,
+      "garden.focus.drops.length===0",
+      "The last emitted drops finish their flight",
+    );
     const afterTail = await a.evaluate("garden.focus.cup");
     assert.ok(
       afterTail > beforeTail,
@@ -340,6 +349,7 @@ async function pose(a) {
     }
     await a.shot("focus-final");
   } catch (e) {
+    console.error("Browser errors:", a.errors);
     try {
       await a.shot("focus-failure");
       console.error(
