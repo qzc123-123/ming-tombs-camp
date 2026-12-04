@@ -45,6 +45,10 @@ async function boot(
   await wait(150);
 }
 async function mouse(a, type, x, y, extra = {}) {
+  if (a.lastIsCaptured) {
+    x = Math.round(x);
+    y = Math.round(y);
+  }
   await a.call("Input.dispatchMouseEvent", {
     type,
     x,
@@ -58,6 +62,7 @@ async function at(a, x, y) {
   const p = await a.evaluate(
     `(()=>{const target=garden.worldToScreen(${x},${y}),screen=garden.worldToScreen(garden.pointer.world.x,garden.pointer.world.y);return{target,screen,locked:!!document.pointerLockElement,virtual:!!garden.motion?.virtual,raw:{x:garden.motion?.rawX??garden.pointer.x,y:garden.motion?.rawY??garden.pointer.y}}})()`,
   );
+  a.lastIsCaptured = p.locked;
   if (p.locked) {
     const raw = a.lastMouse || p.raw;
     return {

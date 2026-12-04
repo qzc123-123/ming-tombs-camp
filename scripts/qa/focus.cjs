@@ -28,6 +28,7 @@ async function pose(a) {
       );
       // Pointer Lock recenters Chrome's native mouse. Establish the CDP mouse
       // coordinate after that warp before using the relative-coordinate driver.
+      a.lastIsCaptured = true;
       await mouse(a, "mouseMoved", 800, 500);
       await wait(100);
       const before = await a.evaluate(
