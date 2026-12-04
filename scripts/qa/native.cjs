@@ -70,6 +70,15 @@ async function at(a, x, y) {
 async function down(a, x, y) {
   const p = await at(a, x, y);
   await mouse(a, "mouseMoved", p.x, p.y);
+  if (
+    process.env.MING_QA_FOCUS === "1" &&
+    process.env.MING_REQUIRE_CAPTURE === "1"
+  )
+    await until(
+      a,
+      `Math.hypot(garden.pointer.world.x-${x},garden.pointer.world.y-${y})<2`,
+      "The captured raw move is delivered before pressing",
+    );
   await mouse(a, "mousePressed", p.x, p.y);
   return p;
 }

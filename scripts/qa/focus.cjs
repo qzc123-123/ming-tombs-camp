@@ -57,7 +57,12 @@ async function pose(a) {
     const bootMs = Date.now() - started;
     await a.shot("focus-idle");
     // Select a particular pastry rather than advancing the first one in the plate.
+    await a.evaluate(
+      `window.focusPressTrace=[];document.getElementById('garden').addEventListener('pointerdown',e=>focusPressTrace.push({trusted:e.isTrusted,button:e.button,target:e.target.id,p:{...garden.pointer.world},hit:garden.hit(garden.pointer.world)?.o.kind,part:garden.hit(garden.pointer.world)?.part,locked:!!document.pointerLockElement}),true);`,
+    );
     await click(a, 304, 464);
+    if (requireCapture)
+      console.log("[capture press]", await a.evaluate("focusPressTrace"));
     assert.deepEqual(await a.evaluate("garden.focus.cake"), [0, 0, 0, 0, 1]);
     await click(a, 304, 464);
     await click(a, 304, 464);
