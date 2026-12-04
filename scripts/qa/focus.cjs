@@ -286,7 +286,11 @@ async function pose(a) {
       deviceScaleFactor: 2,
       mobile: false,
     });
-    await wait(300);
+    await until(
+      a,
+      "garden.app.canvas.width===3840&&garden.app.canvas.height===2160&&garden.viewport.w===1920&&garden.viewport.h===1080&&garden.app.renderer.resolution===2",
+      "The 4K viewport is applied before the input window",
+    );
     const heldKettle = await a.evaluate(
       "({x:garden.focus.kettle.x+8,y:garden.focus.kettle.y-28})",
     );
